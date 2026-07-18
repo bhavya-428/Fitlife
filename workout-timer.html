@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workout Timer - FitLife</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <style>
+    .timer-display {
+      font-size: 5rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin: 2rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .timer-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      color: white;
+    }
+    .btn-start { background-color: var(--secondary); }
+    .btn-start:hover { transform: scale(1.05); background-color: #059669; }
+    
+    .btn-pause { background-color: var(--accent); }
+    .btn-pause:hover { transform: scale(1.05); background-color: #d97706; }
+    
+    .btn-reset { background-color: var(--danger); }
+    .btn-reset:hover { transform: scale(1.05); background-color: #dc2626; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div class="nav-brand">
+        <a href="dashboard.html" style="color: inherit;"><span style="font-size: 1.8rem;">💪</span> FitLife</a>
+      </div>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button id="theme-toggle" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">🌓</button>
+        <a href="workout-plans.html" class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Back</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container fade-in" style="max-width: 600px; padding: 2rem 1.5rem;">
+      <div class="glass-panel text-center">
+        <h2 style="color: var(--primary);">Workout Session</h2>
+        <p class="text-muted">Track your active workout time.</p>
+        
+        <div class="timer-display" id="timer">00:00:00</div>
+        
+        <div class="timer-controls">
+          <button class="timer-btn btn-start" id="start-btn" title="Start">▶</button>
+          <button class="timer-btn btn-pause" id="pause-btn" title="Pause">⏸</button>
+          <button class="timer-btn btn-reset" id="reset-btn" title="Reset">⏹</button>
+        </div>
+        
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+          <button class="btn btn-primary" style="width: 100%;" onclick="finishWorkout()">Finish Workout</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    let startTime;
+    let elapsedTime = 0;
+    let timerInterval;
+    let isRunning = false;
+    
+    const display = document.getElementById('timer');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    
+    function updateDisplay(time) {
+      const diff = new Date(time);
+      const hours = diff.getUTCHours().toString().padStart(2, '0');
+      const minutes = diff.getUTCMinutes().toString().padStart(2, '0');
+      const seconds = diff.getUTCSeconds().toString().padStart(2, '0');
+      display.textContent = `${hours}:${minutes}:${seconds}`;
+    }
+    
+    startBtn.addEventListener('click', () => {
+      if(!isRunning) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          updateDisplay(elapsedTime);
+        }, 1000);
+        isRunning = true;
+      }
+    });
+    
+    pauseBtn.addEventListener('click', () => {
+      if(isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+      }
+    });
+    
+    resetBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      elapsedTime = 0;
+      updateDisplay(elapsedTime);
+    });
+
+    function finishWorkout() {
+      if(elapsedTime > 0) {
+        alert('Great job! Workout saved to your history.');
+        resetBtn.click();
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Start the timer before finishing a workout.');
+      }
+    }
+  </script>
+</body>
+</html>

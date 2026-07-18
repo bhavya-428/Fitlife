@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - FitLife</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <style>
+    .auth-container {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="index.html" style="color: inherit;"><span style="font-size: 1.8rem;">💪</span> FitLife</a>
+      </div>
+      <button id="theme-toggle" class="btn btn-outline"
+        style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">👋</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="auth-container">
+      <div class="glass-panel auth-card fade-in">
+        <div class="text-center" style="margin-bottom: 2rem;">
+          <h2 style="color: var(--primary);">Welcome Back</h2>
+          <p class="text-muted">Login to continue your fitness journey</p>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" class="form-control" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" class="form-control" required placeholder="❤️❤️❤️❤️❤️❤️❤️❤️">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+        </form>
+
+        <div class="text-center" style="margin-top: 1.5rem;">
+          <p class="text-muted">Don't have an account? <a href="register.html">Sign Up</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/main.js"></script>
+</body>
+
+</html>

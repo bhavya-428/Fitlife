@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - FitLife</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <style>
+    .auth-container {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 500px;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="index.html" style="color: inherit;"><span style="font-size: 1.8rem;">💪</span> FitLife</a>
+      </div>
+      <button id="theme-toggle" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">🌓</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="auth-container">
+      <div class="glass-panel auth-card fade-in">
+        <div class="text-center" style="margin-bottom: 2rem;">
+          <h2 style="color: var(--primary);">Join FitLife</h2>
+          <p class="text-muted">Start your fitness journey today</p>
+        </div>
+        
+        <form id="register-form">
+          <div class="form-group">
+            <label class="form-label" for="fullname">Full Name</label>
+            <input type="text" id="fullname" class="form-control" required placeholder="John Doe" pattern="^[A-Za-z\s]+$" title="Name should only contain letters and spaces, no numbers.">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" class="form-control" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input type="tel" id="phone" class="form-control" placeholder="1234567890" pattern="^\d{10}$" title="Phone number must be exactly 10 digits.">
+          </div>
+          
+          <div class="grid grid-2" style="gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <input type="password" id="password" class="form-control" required placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirm-password">Confirm Password</label>
+              <input type="password" id="confirm-password" class="form-control" required placeholder="••••••••">
+            </div>
+          </div>
+          
+          <div class="checkbox-group">
+            <input type="checkbox" id="whatsapp-opt" style="margin-top: 0.25rem;">
+            <label for="whatsapp-opt" style="font-size: 0.875rem; color: var(--text-muted);">
+              Opt-in to receive WhatsApp reminders for workouts and daily challenges.
+            </label>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Create Account</button>
+        </form>
+        
+        <div class="text-center" style="margin-top: 1.5rem;">
+          <p class="text-muted">Already have an account? <a href="login.html">Login</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.getElementById('register-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const pwd = document.getElementById('password').value;
+      const pwdConfirm = document.getElementById('confirm-password').value;
+      
+      if (pwd !== pwdConfirm) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      const name = document.getElementById('fullname').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      
+      // Clear any old data so the new user starts fresh from 0
+      localStorage.removeItem('fitlife_water');
+      localStorage.removeItem('fitlife_profile');
+      localStorage.removeItem('fitlife_onboarding_completed');
+      
+      // Save auth and user state
+      localStorage.setItem('fitlife_auth', 'true');
+      localStorage.setItem('fitlife_user', JSON.stringify({
+        name: name,
+        email: email,
+        phone: phone,
+        password: pwd
+      }));
+      
+      // Redirect to onboarding instead of dashboard
+      window.location.href = 'onboarding.html';
+    });
+  </script>
+</body>
+</html>

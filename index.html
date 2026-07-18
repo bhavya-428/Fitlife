@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitLife - Smart BMI Diet & Workout Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <style>
+    /* Inline styles to bypass caching */
+    .nav-links a.btn-primary, .btn-primary { color: white !important; }
+    .nav-links a.btn-outline:hover, .btn-outline:hover { color: white !important; }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <span style="font-size: 1.8rem;">💪</span> FitLife </div>
+      <button class="mobile-toggle">☰</button>
+      <div class="nav-links">
+        <a href="index.html">🏠 Home</a>
+        <a href="about.html">ℹ️ About</a>
+        <button id="theme-toggle" class="btn btn-outline"
+          style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">🌓</button>
+        <a href="login.html" class="btn btn-outline">🔐 Login</a>
+        <a href="register.html" class="btn btn-primary">✨ Sign Up</a>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" style="padding: 6rem 0; text-align: center; position: relative; overflow: hidden;">
+      <div class="container" data-aos="fade-up">
+        <h1 style="font-size: 3.5rem; margin-bottom: 1.5rem; color: var(--primary);">
+          Transform Your Life with Smart Fitness
+        </h1>
+        <p style="font-size: 1.25rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2.5rem;">
+          Your all-in-one platform for personalized workout plans, diet tracking, BMI analysis, and daily motivation.
+          Start your journey today.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+          <a href="register.html" class="btn btn-primary" style="font-size: 1.125rem; padding: 1rem 2rem;">Get Started
+            Free</a>
+          <a href="about.html" class="btn btn-outline" style="font-size: 1.125rem; padding: 1rem 2rem;">Learn More</a>
+        </div>
+      </div>
+      <!-- Decorative background elements -->
+      <div
+        style="position: absolute; top: -100px; left: -100px; width: 300px; height: 300px; background: var(--primary); opacity: 0.1; filter: blur(50px); border-radius: 50%;">
+      </div>
+      <div
+        style="position: absolute; bottom: -100px; right: -100px; width: 400px; height: 400px; background: var(--secondary); opacity: 0.1; filter: blur(70px); border-radius: 50%;">
+      </div>
+    </section>
+    <!-- Features Section -->
+    <section style="padding: 4rem 0; background: var(--surface);">
+      <div class="container">
+        <div class="text-center" style="margin-bottom: 3rem;" data-aos="fade-up">
+          <h2 style="color: var(--primary);">Everything You Need</h2>
+          <p class="text-muted">Comprehensive tools designed to help you reach your fitness goals.</p>
+        </div>
+        <div class="grid grid-3">
+          <div class="glass-panel" data-aos="fade-up" data-aos-delay="100">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">�</div>
+            <h3>Smart BMI Calculator</h3>
+            <p class="text-muted">Track your body mass index accurately and get tailored advice based on your current
+              category.</p>
+          </div>
+          <div class="glass-panel" data-aos="fade-up" data-aos-delay="200">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎯B</div>
+            <h3>Personalized Workouts</h3>
+            <p class="text-muted">Whether your goal is weight loss, gain, or maintenance, get routines designed just for
+              you.</p>
+          </div>
+          <div class="glass-panel" data-aos="fade-up" data-aos-delay="300">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">>W</div>
+            <h3>Custom Diet Plans</h3>
+            <p class="text-muted">Nutritional guidance with breakdown of calories, protein, carbs, and fat for every
+              meal.</p>
+          </div>
+          
+          <div class="glass-panel" data-aos="fade-up" data-aos-delay="100">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎯</div>
+            <h3>Daily Challenges</h3>
+            <p class="text-muted">Build a streak by completing daily fitness challenges and earning achievement badges.
+            </p>
+          </div>
+          <div class="glass-panel" data-aos="fade-up" data-aos-delay="200">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">💧</div>
+            <h3>Water Tracker</h3>
+            <p class="text-muted">Stay hydrated with our daily interactive tracker to ensure you hit your 8 glasses a
+              day goal.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div style="margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 800; color: var(--primary);">
+        💪 FitLife
+      </div>
+      <p class="text-muted">Your ultimate companion for health and wellness.</p>
+      <div style="margin-top: 2rem; color: var(--text-muted); font-size: 0.875rem;">
+        &copy; 2026 FitLife. All rights reserved. (Frontend Prototype)
+      </div>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

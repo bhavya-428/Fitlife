@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diet Plans - FitLife</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <app-navbar></app-navbar>
+  <main>
+    <div class="dashboard-layout fade-in">
+      <app-sidebar></app-sidebar>
+      <div class="dashboard-content">
+          <button class="btn btn-outline back-to-dash" style="margin-bottom: 1.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;"><i data-lucide="arrow-left" style="width:16px; height:16px;"></i> Back to Dashboard</button>
+          <div style="margin-bottom: 2rem;">
+            <h2 style="color: var(--ink); font-weight: 800; margin-bottom: 0.25rem;">Custom Diet Plan</h2>
+            <p class="text-muted" style="margin: 0;">Choose the approach that fits your lifestyle.</p>
+          </div>
+          <!-- Action Cards -->
+          <div style="margin-bottom: 2.5rem;">
+            <div onclick="document.getElementById('ingredients-modal').style.display='flex'" style="background: #f8f7ff; border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(99,102,241,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.02)'">
+              <i data-lucide="shopping-basket" style="width: 32px; height: 32px; color: var(--primary);"></i>
+              <div>
+                <h4 style="margin: 0 0 0.25rem 0; font-weight: 700; color: black;">Need Ingredients?</h4>
+                <p class="text-muted" style="margin: 0; font-size: 0.875rem;">Get your weekly list of ingredients.</p>
+              </div>
+            </div>
+          </div>
+          <!-- Filters -->
+          <div style="display: flex; gap: 3rem; margin-bottom: 2.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Diet Type</div>
+              <div style="display: inline-flex; border: 1px solid var(--primary); border-radius: 12px; overflow: hidden;" id="diet-type-toggle">
+                <button class="diet-type-btn active" data-type="normal" style="padding: 0.5rem 1.25rem; border: none; background: var(--primary); color: white; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i data-lucide="home" style="width:16px; height:16px;"></i> Normal Diet</button>
+                <button class="diet-type-btn" data-type="home" style="padding: 0.5rem 1.25rem; border: none; background: var(--surface); color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i data-lucide="home" style="width:16px; height:16px;"></i> Home Ingredients</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Weekly Schedule</div>
+              <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;" id="diet-days-toggle">
+                <button class="diet-day-btn" data-day="1" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Mon</button>
+                <button class="diet-day-btn" data-day="2" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Tue</button>
+                <button class="diet-day-btn" data-day="3" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Wed</button>
+                <button class="diet-day-btn" data-day="4" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Thu</button>
+                <button class="diet-day-btn" data-day="5" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Fri</button>
+                <button class="diet-day-btn" data-day="6" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Sat</button>
+                <button class="diet-day-btn" data-day="0" style="padding: 0.5rem 1.25rem; border: none; background: #ecfccb; color: #4d7c0f; border-radius: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.25rem;">Sun 🥗</button>
+              </div>
+            </div>
+          </div>
+          <!-- Dynamic Content -->
+          <div id="diet-dynamic-content">
+            <!-- Inserted via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+\n  <div id="ingredients-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
+    <div style="background: var(--surface); border-radius:16px; width:90%; max-width:600px; max-height:85vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.2); position:relative; animation: slideUp 0.3s ease-out;">
+      <div style="position:sticky; top:0; background: var(--surface); padding:1.5rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; z-index:10; border-radius: 16px 16px 0 0;">
+        <h3 style="margin:0; color:var(--ink); display:flex; align-items:center; gap:0.5rem;"><i data-lucide="shopping-cart" style="color:var(--primary);"></i> Master Ingredients List</h3>
+        <button onclick="document.getElementById('ingredients-modal').style.display='none'" style="background:none; border:none; cursor:pointer; color:var(--text-muted);"><i data-lucide="x"></i></button>
+      </div>
+      <div style="padding:1.5rem;">
+        <p class="text-muted" style="margin-bottom:1.5rem;">A comprehensive shopping list covering all recipes used across the Normal and Home-Ingredients diet plans.</p>
+        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🥦 Produce (Vegetables & Fruits)</h4>
+        <ul style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
+          <li><span style="color:#10b981;">•</span> Avocado & Asparagus</li>
+          <li><span style="color:#10b981;">•</span> Spinach & Bok Choy</li>
+          <li><span style="color:#10b981;">•</span> Carrots & Celery</li>
+          <li><span style="color:#10b981;">•</span> Onions, Garlic & Ginger</li>
+          <li><span style="color:#10b981;">•</span> Potatoes & Cauliflower</li>
+          <li><span style="color:#10b981;">•</span> Cucumber & Tomatoes</li>
+          <li><span style="color:#10b981;">•</span> Fresh Mint & Lemon</li>
+          <li><span style="color:#10b981;">•</span> Bananas & Apples</li>
+          <li><span style="color:#10b981;">•</span> Mango & Mixed Berries</li>
+          <li><span style="color:#10b981;">•</span> Fresh Pineapple</li>
+        </ul>
+
+        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🥩 Proteins & Dairy</h4>
+        <ul style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
+          <li><span style="color:#ef4444;">•</span> Eggs (1 dozen)</li>
+          <li><span style="color:#ef4444;">•</span> Chicken Breast</li>
+          <li><span style="color:#ef4444;">•</span> Salmon & Shrimp</li>
+          <li><span style="color:#ef4444;">•</span> Tofu & Paneer</li>
+          <li><span style="color:#ef4444;">•</span> Feta & Cottage Cheese</li>
+          <li><span style="color:#ef4444;">•</span> Greek Yogurt & Plain Curd</li>
+          <li><span style="color:#ef4444;">•</span> Milk (Dairy or Plant-based)</li>
+          <li><span style="color:#ef4444;">•</span> Turkey Slices</li>
+        </ul>
+
+        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🌾 Pantry (Grains, Nuts & Seeds)</h4>
+        <ul style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
+          <li><span style="color:#f59e0b;">•</span> Whole Wheat Bread & Wraps</li>
+          <li><span style="color:#f59e0b;">•</span> Corn Tortillas</li>
+          <li><span style="color:#f59e0b;">•</span> Whole Wheat Flour (Atta)</li>
+          <li><span style="color:#f59e0b;">•</span> Quinoa & Brown/White Rice</li>
+          <li><span style="color:#f59e0b;">•</span> Rolled Oats & Poha</li>
+          <li><span style="color:#f59e0b;">•</span> Semolina (Suji) & Besan</li>
+          <li><span style="color:#f59e0b;">•</span> Yellow & Moong Dal</li>
+          <li><span style="color:#f59e0b;">•</span> Chickpeas & Edamame</li>
+          <li><span style="color:#f59e0b;">•</span> Almonds, Walnuts, Cashews</li>
+          <li><span style="color:#f59e0b;">•</span> Peanuts & Fox Nuts (Makhana)</li>
+          <li><span style="color:#f59e0b;">•</span> Chia Seeds</li>
+          <li><span style="color:#f59e0b;">•</span> Peanut Butter & Hummus</li>
+          <li><span style="color:#f59e0b;">•</span> Olive Oil & Ghee</li>
+          <li><span style="color:#f59e0b;">•</span> Mustard Seeds, Cumin, Turmeric</li>
+          <li><span style="color:#f59e0b;">•</span> Taco Seasoning & Black Salt</li>
+          <li><span style="color:#f59e0b;">•</span> Soy Sauce & Vegetable Broth</li>
+          <li><span style="color:#f59e0b;">•</span> Protein Powder</li>
+        </ul>
+      </div>
+      <div style="position:sticky; bottom:0; background:#f8f7ff; padding:1.25rem 1.5rem; border-top:1px solid var(--border); border-radius: 0 0 16px 16px; text-align:right;">
+         <button onclick="document.getElementById('ingredients-modal').style.display='none'" class="btn btn-primary" style="padding:0.5rem 1.5rem;">Done</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/dashboard-spa.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - FitLife</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .water-glass-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+
+    .water-glass {
+      width: 60px;
+      height: 80px;
+      border: 3px solid var(--border);
+      border-radius: 0 0 10px 10px;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      transition: var(--transition);
+      background: var(--surface);
+    }
+
+    .water-glass::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: var(--accent-water);
+      transition: height 0.5s ease;
+      opacity: 0.8;
+    }
+
+    .water-glass.filled {
+      border-color: var(--accent-water);
+    }
+
+    .water-glass.filled::before {
+      height: 90%;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sidebar-nav a i {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div class="nav-brand">
+        <a href="dashboard.html" style="color: inherit; display: flex; align-items: center; gap: 0.5rem;">
+          <i data-lucide="activity" style="color: var(--primary);"></i> <span
+            style="font-family: var(--font-heading); font-weight: 800;">FitLife</span>
+        </a>
+      </div>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <button id="theme-toggle" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;"><i
+            data-lucide="moon" style="width: 16px; height: 16px;"></i></button>
+        <button id="logout-btn" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;"><i
+            data-lucide="log-out" style="width: 16px; height: 16px;"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="dashboard-layout fade-in">
+
+      <!-- Sidebar -->
+      <aside class="sidebar glass-panel">
+        <div style="margin-bottom: 2rem; text-align: center;">
+          <div
+            style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; margin: 0 auto 1rem;"
+            id="user-avatar">U</div>
+          <h3 id="user-name-display">User</h3>
+          <p class="text-muted" style="font-size: 0.875rem;" id="user-goal-display">Goal</p>
+          <a href="onboarding.html" class="btn btn-outline"
+            style="margin-top:1rem; padding:0.25rem 0.5rem; font-size:0.75rem;"><i data-lucide="edit-3"
+              style="width: 14px; height: 14px;"></i> Edit Setup</a>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="spa-link active" data-target="tab-dashboard"><i data-lucide="layout-dashboard"></i>
+            Dashboard</a>
+          <a href="#" class="spa-link" data-target="tab-bmi"><i data-lucide="scale"></i> BMI Calculator</a>
+          <a href="#" class="spa-link" data-target="tab-workout"><i data-lucide="dumbbell"></i> Workout Plans</a>
+          <a href="#" class="spa-link" data-target="tab-diet"><i data-lucide="utensils"></i> Diet Plans</a>
+          <a href="#" class="spa-link" data-target="tab-water"><i data-lucide="droplets"></i> Water Tracker</a>
+          <a href="#" class="spa-link" data-target="tab-challenge"><i data-lucide="target"></i> Daily Challenge</a>
+          <a href="#" class="spa-link" data-target="tab-achievements"><i data-lucide="award"></i> Achievements</a>
+          <a href="#" class="spa-link" data-target="tab-settings"><i data-lucide="settings"></i> Settings</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="dashboard-content">
+
+        <!-- ==================== TAB: DASHBOARD ==================== -->
+        <div id="tab-dashboard" class="spa-tab active-tab fade-in">
+          <!-- Header -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2rem;">
+            <div>
+              <h1>Good Morning, <span id="greeting-name">User</span> 💕</h1>
+              <p class="text-muted" id="current-date"></p>
+            </div>
+            <div style="display:flex; gap: 0.75rem; align-items: center;">
+              <button id="btn-break-streak" class="btn"
+                style="background:transparent; color:var(--text-muted); border: 1px solid var(--border); padding: 0.5rem 1rem; font-size: 0.875rem;">Missed
+                Day</button>
+              <button id="btn-check-in" class="btn"
+                style="background:var(--primary); color:white; border:none; padding: 0.5rem 1.5rem; border-radius: var(--border-radius-sm); font-size: 0.875rem;">Daily
+                Check-In</button>
+            </div>
+          </div>
+
+          <!-- Top Stats Row -->
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+
+            <!-- Calories Card -->
+            <div class="glass-panel" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.875rem; color: var(--subtext); font-weight: 600;">Calories</div>
+                <div
+                  style="width: 32px; height: 32px; border-radius: 50%; background: rgba(91, 95, 239, 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                  <i data-lucide="flame" style="width: 16px; height: 16px;"></i>
+                </div>
+              </div>
+              <div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: var(--ink); line-height: 1.2;"><span
+                    id="dash-calories-consumed">0</span> <span
+                    style="font-size: 0.875rem; font-weight: 500; color: var(--subtext);">/ <span
+                      id="dash-calories-target">2100</span> kcal</span></div>
+                <div style="font-size: 0.75rem; color: var(--subtext); font-weight: 500; margin-top: 0.25rem;">Daily
+                  Goal</div>
+              </div>
+              <div>
+                <div
+                  style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; position: relative;">
+                  <div id="dash-calories-bar"
+                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--primary); border-radius: 3px; width: 0%; transition: width 0.3s ease;">
+                  </div>
+                </div>
+                <div
+                  style="display: flex; justify-content: flex-end; font-size: 0.75rem; font-weight: 700; color: var(--primary); margin-top: 0.25rem;">
+                  <span id="dash-calories-pct">0%</span></div>
+              </div>
+            </div>
+
+            <!-- Workout Card -->
+            <div class="glass-panel" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.875rem; color: var(--subtext); font-weight: 600;">Workout</div>
+                <div
+                  style="width: 32px; height: 32px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: var(--secondary);">
+                  <i data-lucide="dumbbell" style="width: 16px; height: 16px;"></i>
+                </div>
+              </div>
+              <div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: var(--ink); line-height: 1.2;"><span
+                    id="dash-workout-min">0</span> <span
+                    style="font-size: 0.875rem; font-weight: 500; color: var(--subtext);">/ 230 min</span></div>
+                <div style="font-size: 0.75rem; color: var(--subtext); font-weight: 500; margin-top: 0.25rem;">Daily
+                  Goal</div>
+              </div>
+              <div>
+                <div
+                  style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; position: relative;">
+                  <div id="dash-workout-bar"
+                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--secondary); border-radius: 3px; width: 0%; transition: width 0.3s ease;">
+                  </div>
+                </div>
+                <div
+                  style="display: flex; justify-content: flex-end; font-size: 0.75rem; font-weight: 700; color: var(--secondary); margin-top: 0.25rem;">
+                  <span id="dash-workout-pct">0%</span></div>
+              </div>
+            </div>
+
+            <!-- Diet Card -->
+            <div class="glass-panel spa-link" data-target="tab-diet"
+              style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; cursor: pointer;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.875rem; color: var(--subtext); font-weight: 600;">Diet</div>
+                <div
+                  style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-diet);">
+                  <i data-lucide="fork-knife" style="width: 16px; height: 16px;"></i>
+                </div>
+              </div>
+              <div>
+                <div
+                  style="font-size: 1.2rem; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                  id="dash-diet-title">Diet Plan 2</div>
+                <div style="font-size: 0.75rem; color: var(--subtext); font-weight: 500; margin-top: 0.25rem;">Today's
+                  Plan</div>
+              </div>
+              <div>
+                <div
+                  style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; position: relative;">
+                  <div id="dash-diet-bar"
+                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-diet); border-radius: 3px; width: 0%; transition: width 0.3s ease;">
+                  </div>
+                </div>
+                <div
+                  style="display: flex; justify-content: flex-end; font-size: 0.75rem; font-weight: 700; color: var(--accent-diet); margin-top: 0.25rem;">
+                  <span id="dash-diet-pct">0%</span></div>
+              </div>
+            </div>
+
+            <!-- Water Card -->
+            <div class="glass-panel spa-link" data-target="tab-water"
+              style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; cursor: pointer;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.875rem; color: var(--subtext); font-weight: 600;">Water</div>
+                <div
+                  style="width: 32px; height: 32px; border-radius: 50%; background: rgba(62, 157, 255, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-water);">
+                  <i data-lucide="droplet" style="width: 16px; height: 16px;"></i>
+                </div>
+              </div>
+              <div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: var(--ink); line-height: 1.2;"><span
+                    id="dash-water-val">0.0</span> <span
+                    style="font-size: 0.875rem; font-weight: 500; color: var(--subtext);">/ 2.0 L</span></div>
+                <div style="font-size: 0.75rem; color: var(--subtext); font-weight: 500; margin-top: 0.25rem;">Daily
+                  Goal</div>
+              </div>
+              <div>
+                <div
+                  style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; position: relative;">
+                  <div id="dash-water-bar"
+                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-water); border-radius: 3px; width: 0%; transition: width 0.3s ease;">
+                  </div>
+                </div>
+                <div
+                  style="display: flex; justify-content: flex-end; font-size: 0.75rem; font-weight: 700; color: var(--accent-water); margin-top: 0.25rem;">
+                  <span id="dash-water-pct">0%</span></div>
+              </div>
+            </div>
+
+            <!-- Challenge Card -->
+            <div class="glass-panel spa-link" data-target="tab-challenge"
+              style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; cursor: pointer;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.875rem; color: var(--subtext); font-weight: 600;">Challenge</div>
+                <div
+                  style="width: 32px; height: 32px; border-radius: 50%; background: rgba(245, 185, 66, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-achievement);">
+                  <i data-lucide="star" style="width: 16px; height: 16px;"></i>
+                </div>
+              </div>
+              <div>
+                <div
+                  style="font-size: 1.15rem; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                  id="dash-challenge-title">30 Squats</div>
+                <div style="font-size: 0.75rem; color: var(--subtext); font-weight: 500; margin-top: 0.25rem;">Today's
+                  Goal</div>
+              </div>
+              <div>
+                <div
+                  style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; position: relative;">
+                  <div id="dash-challenge-bar"
+                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-achievement); border-radius: 3px; width: 50%; transition: width 0.3s ease;">
+                  </div>
+                </div>
+                <div
+                  style="display: flex; justify-content: flex-end; font-size: 0.75rem; font-weight: 700; color: var(--accent-achievement); margin-top: 0.25rem;">
+                  <span id="dash-challenge-pct">50%</span></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Main Row -->
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+
+            <!-- Upcoming Reminders -->
+            <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+              <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800;">Upcoming Reminders</h3>
+
+              <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%;">
+
+                <!-- Reminder 1 -->
+                <div
+                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
+                  <div
+                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(62, 157, 255, 0.1); color: var(--accent-water); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="droplet" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Drink Water</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">11:00 AM</div>
+                  </div>
+                </div>
+
+                <!-- Reminder 2 -->
+                <div
+                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
+                  <div
+                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); color: var(--accent-diet); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="fork-knife" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Lunch</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">1:00 PM</div>
+                  </div>
+                </div>
+
+                <!-- Reminder 3 -->
+                <div
+                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
+                  <div
+                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(91, 95, 239, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="dumbbell" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Evening Workout</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">6:00 PM</div>
+                  </div>
+                </div>
+
+                <!-- Reminder 4 -->
+                <div
+                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
+                  <div
+                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); color: var(--accent-diet); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="fork-knife" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Dinner</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">8:30 PM</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Today's Plan -->
+            <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+              <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800;">Today's Plan</h3>
+
+              <!-- Vertical Timeline -->
+              <div
+                style="display: flex; flex-direction: column; gap: 1.25rem; position: relative; padding-left: 1.5rem; border-left: 2px dashed var(--border); margin-left: 0.5rem; flex-grow: 1;">
+
+                <!-- Timeline Item 1 -->
+                <div style="position: relative;">
+                  <div
+                    style="position: absolute; left: -2.05rem; top: 0.25rem; width: 16px; height: 16px; border-radius: 50%; background: var(--primary); border: 3px solid white; box-shadow: 0 0 0 3px rgba(91, 95, 239, 0.15);">
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                      <div
+                        style="font-size: 0.75rem; color: var(--subtext); font-weight: 700; text-transform: uppercase;">
+                        7:30 AM</div>
+                      <div style="font-weight: 700; color: var(--ink); margin-top: 0.15rem;">Workout</div>
+                      <div style="font-size: 0.85rem; color: var(--subtext);">Strength Training</div>
+                    </div>
+                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--subtext);">45 min</div>
+                  </div>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div style="position: relative;">
+                  <div
+                    style="position: absolute; left: -2.05rem; top: 0.25rem; width: 16px; height: 16px; border-radius: 50%; background: var(--secondary); border: 3px solid white; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);">
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                      <div
+                        style="font-size: 0.75rem; color: var(--subtext); font-weight: 700; text-transform: uppercase;">
+                        12:30 PM</div>
+                      <div style="font-weight: 700; color: var(--ink); margin-top: 0.15rem;">Diet</div>
+                      <div style="font-size: 0.85rem; color: var(--subtext);" id="plan-diet-name">Diet Plan 2</div>
+                    </div>
+                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--subtext);">2100 kcal</div>
+                  </div>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div style="position: relative;">
+                  <div
+                    style="position: absolute; left: -2.05rem; top: 0.25rem; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-water); border: 3px solid white; box-shadow: 0 0 0 3px rgba(62, 157, 255, 0.15);">
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                      <div
+                        style="font-size: 0.75rem; color: var(--subtext); font-weight: 700; text-transform: uppercase;">
+                        All Day</div>
+                      <div style="font-weight: 700; color: var(--ink); margin-top: 0.15rem;">Water</div>
+                      <div style="font-size: 0.85rem; color: var(--subtext);"><span id="plan-water-liters">2.0</span>
+                        Liters</div>
+                    </div>
+                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--subtext);"><span
+                        id="plan-water-glasses">8</span> glasses</div>
+                  </div>
+                </div>
+
+                <!-- Timeline Item 4 -->
+                <div style="position: relative;">
+                  <div
+                    style="position: absolute; left: -2.05rem; top: 0.25rem; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-achievement); border: 3px solid white; box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.15);">
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                      <div
+                        style="font-size: 0.75rem; color: var(--subtext); font-weight: 700; text-transform: uppercase;">
+                        8:00 PM</div>
+                      <div style="font-weight: 700; color: var(--ink); margin-top: 0.15rem;">Challenge</div>
+                      <div style="font-size: 0.85rem; color: var(--subtext);" id="plan-challenge-name">30 Squats</div>
+                    </div>
+                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--subtext);"><span
+                        id="plan-challenge-status">0 / 30</span></div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Start Journey Button -->
+              <button class="btn btn-primary spa-link" data-target="tab-workout"
+                style="width: 100%; border: none; padding: 0.75rem; border-radius: 12px; font-weight: 700; box-shadow: 0 4px 12px rgba(91, 95, 239, 0.25); margin-top: 1rem;">Start
+                Today's Journey</button>
+            </div>
+
+            <!-- Right Column (Streak + Motivation) -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+              <!-- Streak Card -->
+              <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <i data-lucide="flame" style="width: 20px; height: 20px; color: #ef4444;"></i>
+                  <h4 style="margin: 0; font-size: 1rem; font-weight: 700;" id="dash-streak-title">7 Day Streak</h4>
+                </div>
+                <div>
+                  <div style="font-size: 2rem; font-weight: 800; color: var(--ink);" id="dash-streak-val">7 <span
+                      style="font-size: 1rem; font-weight: 600; color: var(--subtext);">Days</span></div>
+                  <div style="font-size: 0.875rem; color: var(--subtext); margin-top: 0.25rem;">Keep it up! 🔥</div>
+                </div>
+
+                <!-- Day Bubbles -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;"
+                  id="dash-streak-bubbles">
+                  <!-- Handled dynamically in JS -->
+                </div>
+              </div>
+
+              <!-- Today's Tip -->
+              <div class="glass-panel"
+                style="padding: 1.5rem; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;">
+                <div style="position: relative; z-index: 2; max-width: 80%;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <i data-lucide="lightbulb" style="width: 18px; height: 18px; color: var(--primary);"></i>
+                    <div style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--primary);">Today's Tip
+                    </div>
+                  </div>
+                  <div id="dynamic-tip-text"
+                    style="margin: 0; font-size: 0.9rem; color: var(--ink); font-weight: 500; line-height: 1.5;">
+                    Consistency is key! Even a 15-minute workout is better than no workout.
+                  </div>
+                </div>
+                <div id="dynamic-tip-icon" style="font-size: 3rem; z-index: 1; transform: translateY(-5px);">
+                  🔥
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+        </div>
+
+        <!-- ==================== TAB: BMI CALCULATOR ==================== -->
+        <div id="tab-bmi" class="spa-tab" style="display:none;">
+          <button class="btn btn-outline back-to-dash" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"
+              style="width:16px; height:16px;"></i> Back to Dashboard</button>
+          <h2>BMI Calculator</h2>
+          <div class="grid grid-2" style="margin-top: 2rem;">
+            <div class="glass-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                <h3 style="margin:0;">Enter Details</h3>
+                <div
+                  style="background:var(--border); border-radius:16px; padding:2px; display:flex; gap:2px; font-size:0.75rem;">
+                  <button class="btn"
+                    onclick="document.getElementById('bmi-imperial').style.display='none'; document.getElementById('bmi-metric').style.display='block'; this.style.background='var(--surface)'; this.style.color='var(--ink)'; this.style.boxShadow='var(--glass-shadow)'; this.nextElementSibling.style.background='transparent'; this.nextElementSibling.style.color='var(--text-muted)'; this.nextElementSibling.style.boxShadow='none';"
+                    style="padding:0.25rem 0.5rem; border:none; background:var(--surface); box-shadow:var(--glass-shadow); border-radius:14px; color:var(--ink);">Metric</button>
+                  <button class="btn"
+                    onclick="document.getElementById('bmi-metric').style.display='none'; document.getElementById('bmi-imperial').style.display='block'; this.style.background='var(--surface)'; this.style.color='var(--ink)'; this.style.boxShadow='var(--glass-shadow)'; this.previousElementSibling.style.background='transparent'; this.previousElementSibling.style.color='var(--text-muted)'; this.previousElementSibling.style.boxShadow='none';"
+                    style="padding:0.25rem 0.5rem; border:none; background:transparent; color:var(--text-muted); border-radius:14px;">Imperial</button>
+                </div>
+              </div>
+
+              <!-- Metric Inputs (Default) -->
+              <div id="bmi-metric">
+                <div class="form-group" style="margin-bottom:1rem;">
+                  <label class="form-label">Height (cm)</label>
+                  <input type="number" id="bmi-cm" class="form-control" placeholder="e.g. 175" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom:1.5rem;">
+                  <label class="form-label">Weight (kg)</label>
+                  <input type="number" id="bmi-kg" class="form-control" placeholder="e.g. 70">
+                </div>
+              </div>
+
+              <!-- Imperial Inputs (Hidden) -->
+              <div id="bmi-imperial" style="display:none;">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                  <label class="form-label">Height (Feet & Inches)</label>
+                  <div class="grid grid-2" style="gap: 1rem;">
+                    <select id="bmi-ft" class="form-control">
+                      <option value="" disabled selected>Feet</option>
+                      <option value="3">3 ft</option>
+                      <option value="4">4 ft</option>
+                      <option value="5">5 ft</option>
+                      <option value="6">6 ft</option>
+                      <option value="7">7 ft</option>
+                    </select>
+                    <select id="bmi-in" class="form-control">
+                      <option value="" disabled selected>Inches</option>
+                      <option value="0">0</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                      <option value="7">7</option>
+                      <option value="8">8</option>
+                      <option value="9">9</option>
+                      <option value="10">10</option>
+                      <option value="11">11</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:1.5rem;">
+                  <label class="form-label">Weight (lbs)</label>
+                  <input type="number" id="bmi-lbs" class="form-control" placeholder="e.g. 150">
+                </div>
+              </div>
+
+              <button id="btn-calc-bmi" class="btn"
+                style="width: 100%; background:var(--primary); color:white; border:none; padding:0.75rem; border-radius:var(--border-radius-sm);">Calculate
+                BMI</button>
+            </div>
+            <div class="glass-panel"
+              style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <h3>Your BMI</h3>
+              <div id="bmi-res-text" style="font-size: 4rem; font-weight:800; color: var(--text-muted); line-height:1;">
+                --</div>
+              <div id="bmi-category" style="font-weight:700; margin-bottom:1rem; color:var(--text-muted);">Enter details
+                to calculate</div>
+
+              <!-- Visual Gauge -->
+              <div style="width:100%; max-width:250px;">
+                <div
+                  style="display:flex; height:8px; border-radius:4px; overflow:hidden; margin-bottom:0.5rem; position:relative;">
+                  <div style="flex:1; background:var(--accent-water);"></div>
+                  <div style="flex:1.5; background:var(--success);"></div>
+                  <div style="flex:1; background:var(--accent-achievement);"></div>
+                  <div style="flex:1.5; background:var(--danger);"></div>
+                  <!-- Marker that will be updated by JS -->
+                  <div id="bmi-marker"
+                    style="position:absolute; top:0; left:0; width:2px; height:8px; background: var(--surface); display:none;">
+                  </div>
+                </div>
+                <div
+                  style="display:flex; justify-content:space-between; font-size:0.6rem; color:var(--subtext); text-transform:uppercase; font-weight:700;">
+                  <span>Under</span>
+                  <span>Normal</span>
+                  <span>Over</span>
+                  <span>Obese</span>
+                </div>
+              </div>
+
+              <p class="text-muted text-center" style="margin-top: 1.5rem; font-size:0.875rem;">Saves to your profile
+                and updates the dashboard instantly.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: WORKOUT PLANS ==================== -->
+        <div id="tab-workout" class="spa-tab" style="display:none; padding-bottom: 2rem;">
+
+          <!-- Top Header Section (Replaces generic back button area) -->
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 2rem;">
+            <div>
+              <button class="btn btn-outline back-to-dash"
+                style="margin-bottom: 1.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;"><i data-lucide="arrow-left"
+                  style="width:16px; height:16px;"></i> Back to Dashboard</button>
+              <h1 style="color: var(--ink); margin-bottom: 0.25rem; font-weight: 800; font-size: 2rem;">Hello, <span
+                  id="workout-greeting-name">Demo</span>!✨</h1>
+              <p class="text-muted" style="margin: 0; font-size: 1rem;">Ready to crush your fitness goals today?</p>
+            </div>
+
+            <div
+              style="background: linear-gradient(135deg, #F3F4F6, #E0E7FF); border-radius: 16px; padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: space-between; flex: 1; min-width: 300px; max-width: 500px; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+              <div style="position: relative; z-index: 2;">
+                <h3
+                  style="color: var(--primary); font-size: 1.25rem; margin-bottom: 0.25rem; font-weight: 800; line-height: 1.2;">
+                  Stronger every day,<br>better every way. 💪</h3>
+              </div>
+              <div style="width: 80px; height: 80px; font-size: 4rem; position: relative; z-index: 2; line-height: 1;">
+                🏋️‍♀️
+              </div>
+              <!-- Decorative circles -->
+              <div
+                style="position: absolute; bottom: -20px; right: -20px; width: 100px; height: 100px; background: rgba(99, 102, 241, 0.2); border-radius: 50%; z-index: 1;">
+              </div>
+              <div
+                style="position: absolute; top: 10px; left: 40%; width: 20px; height: 20px; background: rgba(99, 102, 241, 0.15); border-radius: 50%; z-index: 1;">
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h2 style="color: var(--ink); font-weight: 800; margin-bottom: 0.25rem;">Workout Plans</h2>
+              <p class="text-muted" style="margin: 0;">Tailored exercises based on your goal.</p>
+            </div>
+            <!-- Pill Filters -->
+            <div class="filter-tabs" style="margin-bottom: 0; padding-bottom: 0;">
+              <div class="filter-tab active" data-filter="all">All</div>
+              <div class="filter-tab" data-filter="cardio">Cardio</div>
+              <div class="filter-tab" data-filter="strength">Strength</div>
+              <div class="filter-tab" data-filter="flexibility">Flexibility</div>
+            </div>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="grid grid-3" style="gap: 1.5rem; margin-bottom: 3rem;">
+
+            <!-- Card 1: Cardio -->
+            <div class="glass-panel workout-card" data-category="cardio"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #e6f6ee; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/brisk_walking.png" alt="Brisk Walking"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Brisk Walking</h3>
+                  <div
+                    style="display: inline-block; background: rgba(47, 200, 150, 0.1); color: var(--success); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Beginner</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">A great low-impact
+                    exercise to get your heart rate up.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 30 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 150 kcal</span>
+              </div>
+              <button class="btn btn-primary workout-complete-btn" data-workout="Brisk Walking" data-mins="30"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 2: Strength -->
+            <div class="glass-panel workout-card" data-category="strength"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #eaf1fb; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/squats.png" alt="Bodyweight Squats"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Bodyweight Squats</h3>
+                  <div
+                    style="display: inline-block; background: rgba(245, 185, 66, 0.1); color: #d97706; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Intermediate</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Build lower body
+                    strength and improve mobility.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="repeat"
+                    style="width:14px; height:14px;"></i> 3 Sets x 15 Reps</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 100 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Bodyweight Squats" data-mins="10"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 3: Strength -->
+            <div class="glass-panel workout-card" data-category="strength"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #f3e8fc; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/pushups.png" alt="Push-ups"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Push-ups</h3>
+                  <div
+                    style="display: inline-block; background: rgba(245, 185, 66, 0.1); color: #d97706; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Intermediate</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Essential upper body
+                    strength building.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="repeat"
+                    style="width:14px; height:14px;"></i> 3 Sets x 10 Reps</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 80 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Push-ups" data-mins="10"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 4: Flexibility -->
+            <div class="glass-panel workout-card" data-category="flexibility"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #fbeae9; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/yoga.png" alt="Morning Yoga"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Morning Yoga</h3>
+                  <div
+                    style="display: inline-block; background: rgba(47, 200, 150, 0.1); color: var(--success); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Beginner</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Stretch out tight
+                    muscles and start your day right.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 15 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 50 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Morning Yoga" data-mins="15"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 5: Cardio Advanced -->
+            <div class="glass-panel workout-card" data-category="cardio"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: var(--surface); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/sprints.png" alt="HIIT Sprints"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">HIIT Sprints</h3>
+                  <div
+                    style="display: inline-block; background: rgba(229, 72, 77, 0.1); color: var(--danger); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Advanced</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">High intensity interval
+                    training for maximum calorie burn.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 20 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 300 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="HIIT Sprints" data-mins="20"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 6: Flexibility -->
+            <div class="glass-panel workout-card" data-category="flexibility"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #e0f2f1; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/stretch.png" alt="Full Body Stretch"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Full Body Stretch</h3>
+                  <div
+                    style="display: inline-block; background: rgba(47, 200, 150, 0.1); color: var(--success); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Beginner</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Improve flexibility and
+                    reduce muscle stiffness.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 20 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 60 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Full Body Stretch" data-mins="20"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 7: Cardio -->
+            <div class="glass-panel workout-card" data-category="cardio"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #eaf8f8; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/cycling.png" alt="Indoor Cycling"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Indoor Cycling</h3>
+                  <div
+                    style="display: inline-block; background: rgba(47, 200, 150, 0.1); color: var(--success); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Beginner</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Excellent cardiovascular
+                    workout to build endurance.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 45 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 350 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Indoor Cycling" data-mins="45"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 8: Strength -->
+            <div class="glass-panel workout-card" data-category="strength"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #fff4e5; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/plank.png" alt="Core Plank"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Core Plank</h3>
+                  <div
+                    style="display: inline-block; background: rgba(229, 72, 77, 0.1); color: var(--danger); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Advanced</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Intense core stability
+                    and endurance hold.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="repeat"
+                    style="width:14px; height:14px;"></i> 3 Sets x 60 sec</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 40 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Core Plank" data-mins="5"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 9: Flexibility -->
+            <div class="glass-panel workout-card" data-category="flexibility"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #fae8ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/pilates.png" alt="Pilates Core"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Pilates Core</h3>
+                  <div
+                    style="display: inline-block; background: rgba(245, 185, 66, 0.1); color: #d97706; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Intermediate</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Controlled movements to
+                    engage and tone the entire body.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 25 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 120 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Pilates Core" data-mins="25"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 10: Cardio -->
+            <div class="glass-panel workout-card" data-category="cardio"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #eaf8f8; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/jumprope.png" alt="Jump Rope"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Jump Rope</h3>
+                  <div
+                    style="display: inline-block; background: rgba(229, 72, 77, 0.1); color: var(--danger); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Advanced</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">High intensity cardio to
+                    improve coordination.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 15 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 200 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Jump Rope" data-mins="15"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 11: Strength -->
+            <div class="glass-panel workout-card" data-category="strength"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #fff4e5; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/lunges.png" alt="Dumbbell Lunges"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Dumbbell Lunges</h3>
+                  <div
+                    style="display: inline-block; background: rgba(245, 185, 66, 0.1); color: #d97706; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Intermediate</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Unilateral leg exercise
+                    for balance and strength.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="repeat"
+                    style="width:14px; height:14px;"></i> 3 Sets x 12 Reps</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 120 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Dumbbell Lunges" data-mins="15"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+            <!-- Card 12: Flexibility -->
+            <div class="glass-panel workout-card" data-category="flexibility"
+              style="position:relative; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+              <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+                <div
+                  style="width: 80px; height: 80px; background: #fae8ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="assets/images/workouts/taichi.png" alt="Tai Chi"
+                    style="width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;">
+                </div>
+                <div>
+                  <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem; color: var(--ink);">Tai Chi Flow</h3>
+                  <div
+                    style="display: inline-block; background: rgba(47, 200, 150, 0.1); color: var(--success); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    Beginner</div>
+                  <p class="text-muted" style="font-size: 0.8rem; margin: 0; line-height: 1.4;">Gentle moving meditation
+                    to improve balance.</p>
+                </div>
+              </div>
+              <div class="workout-meta"
+                style="margin-top: auto; display:flex; gap:1.5rem; font-size:0.75rem; color:var(--text-muted); margin-bottom: 1.5rem; font-weight: 500;">
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="clock"
+                    style="width:14px; height:14px;"></i> 20 min</span>
+                <span style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame"
+                    style="width:14px; height:14px;"></i> 70 kcal</span>
+              </div>
+              <button class="btn btn-outline workout-complete-btn" data-workout="Tai Chi Flow" data-mins="20"
+                style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark
+                Complete</button>
+            </div>
+
+
+
+          </div>
+
+          <!-- Bottom Banner -->
+          <div
+            style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <div
+                style="width: 48px; height: 48px; border-radius: 12px; background: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i data-lucide="trophy" style="width:24px; height:24px; color: white;"></i>
+              </div>
+              <div>
+                <h4 style="margin: 0 0 0.25rem 0; color: var(--ink); font-size: 1rem; font-weight: 700;">Complete your
+                  workouts regularly to see amazing results!</h4>
+                <p class="text-muted" style="margin: 0; font-size: 0.875rem;">Stay consistent and don't give up.</p>
+              </div>
+            </div>
+            <button class="btn btn-primary"
+              style="border-radius: 8px; font-weight: 600; padding: 0.5rem 1.25rem; font-size: 0.875rem; background: #5a5ce5; border-color: #5a5ce5;">
+              <i data-lucide="bar-chart-2"
+                style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 0.25rem;"></i>
+              View Progress
+            </button>
+          </div>
+
+          <script>
+            // Filter Tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+              tab.addEventListener('click', (e) => {
+                const tabs = e.target.parentElement.querySelectorAll('.filter-tab');
+                tabs.forEach(t => {
+                  t.classList.remove('active');
+                  t.style.background = '';
+                  t.style.color = '';
+                });
+                e.target.classList.add('active');
+                e.target.style.background = '';
+                e.target.style.color = '';
+
+                const filter = e.target.dataset.filter;
+                document.querySelectorAll('.workout-card').forEach(card => {
+                  if (filter === 'all' || card.dataset.category === filter) {
+                    card.style.display = 'flex';
+                  } else {
+                    card.style.display = 'none';
+                  }
+                });
+              });
+            });
+
+            // Toggle workout completion + persist + update dashboard
+            function toggleWorkout(btn) {
+              const workoutName = btn.dataset.workout;
+              const mins = parseInt(btn.dataset.mins || '15');
+              const today = new Date().getDay();
+              const key = 'fitlife_completed_workouts';
+              const completed = JSON.parse(localStorage.getItem(key) || '{}');
+              const workoutKey = `${today}_${workoutName}`;
+
+              if (completed[workoutKey]) {
+                // Unmark
+                delete completed[workoutKey];
+                btn.textContent = 'Mark Complete';
+                btn.className = 'btn btn-outline workout-complete-btn';
+                btn.closest('.workout-card').style.opacity = '1';
+              } else {
+                // Mark as done
+                completed[workoutKey] = { mins };
+                btn.textContent = 'Completed ✓';
+                btn.className = 'btn btn-secondary workout-complete-btn';
+                btn.closest('.workout-card').style.opacity = '0.7';
+              }
+
+              localStorage.setItem(key, JSON.stringify(completed));
+
+              // Instantly update dashboard stats
+              if (typeof window.updateDashboardStats === 'function') {
+                window.updateDashboardStats();
+              }
+            }
+
+            // Restore completion state when tab is shown
+            function restoreWorkoutState() {
+              const today = new Date().getDay();
+              const key = 'fitlife_completed_workouts';
+              const completed = JSON.parse(localStorage.getItem(key) || '{}');
+
+              document.querySelectorAll('.workout-complete-btn').forEach(btn => {
+                const workoutKey = `${today}_${btn.dataset.workout}`;
+                if (completed[workoutKey]) {
+                  btn.textContent = 'Completed ✓';
+                  btn.className = 'btn btn-secondary workout-complete-btn';
+                  btn.closest('.workout-card').style.opacity = '0.7';
+                } else {
+                  btn.textContent = 'Mark Complete';
+                  btn.className = 'btn btn-outline workout-complete-btn';
+                  btn.closest('.workout-card').style.opacity = '1';
+                }
+              });
+            }
+
+            // Run once on page load and also expose for SPA tab switching
+            restoreWorkoutState();
+            window.restoreWorkoutState = restoreWorkoutState;
+          </script>
+        </div>
+
+        <!-- ==================== TAB: DIET PLANS ==================== -->
+        <div id="tab-diet" class="spa-tab" style="display:none; padding-bottom: 2rem;">
+          <button class="btn btn-outline back-to-dash"
+            style="margin-bottom: 1.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;"><i data-lucide="arrow-left"
+              style="width:16px; height:16px;"></i> Back to Dashboard</button>
+
+          <div style="margin-bottom: 2rem;">
+            <h2 style="color: var(--ink); font-weight: 800; margin-bottom: 0.25rem;">Custom Diet Plan</h2>
+            <p class="text-muted" style="margin: 0;">Choose the approach that fits your lifestyle.</p>
+          </div>
+
+          <!-- Action Cards -->
+          <div style="margin-bottom: 2.5rem;">
+            <div onclick="document.getElementById('ingredients-modal').style.display='flex'"
+              style="background: #f8f7ff; border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02);"
+              onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(99,102,241,0.1)'"
+              onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.02)'">
+              <i data-lucide="shopping-basket" style="width: 32px; height: 32px; color: var(--primary);"></i>
+              <div>
+                <h4 style="margin: 0 0 0.25rem 0; font-weight: 700; color: black;">Need Ingredients?</h4>
+                <p class="text-muted" style="margin: 0; font-size: 0.875rem;">Get your weekly list of ingredients.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div style="display: flex; gap: 3rem; margin-bottom: 2.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Diet Type
+              </div>
+              <div
+                style="display: inline-flex; border: 1px solid var(--primary); border-radius: 12px; overflow: hidden;"
+                id="diet-type-toggle">
+                <button class="diet-type-btn active" data-type="normal"
+                  style="padding: 0.5rem 1.25rem; border: none; background: var(--primary); color: white; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i
+                    data-lucide="home" style="width:16px; height:16px;"></i> Normal Diet</button>
+                <button class="diet-type-btn" data-type="home"
+                  style="padding: 0.5rem 1.25rem; border: none; background: var(--surface); color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i
+                    data-lucide="home" style="width:16px; height:16px;"></i> Home Ingredients</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Weekly
+                Schedule</div>
+              <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;" id="diet-days-toggle">
+                <button class="diet-day-btn" data-day="1"
+                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Mon</button>
+                <button class="diet-day-btn" data-day="2"
+                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Tue</button>
+                <button class="diet-day-btn" data-day="3"
+                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Wed</button>
+                <button class="diet-day-btn" data-day="4"
+                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Thu</button>
+                <button class="diet-day-btn" data-day="5"
+                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Fri</button>
+                <button class="diet-day-btn" data-day="6"
+                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Sat</button>
+                <button class="diet-day-btn" data-day="0"
+                  style="padding: 0.5rem 1.25rem; border: none; background: #ecfccb; color: #4d7c0f; border-radius: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.25rem;">Sun
+                  😍</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Content -->
+          <div id="diet-dynamic-content">
+            <!-- Inserted via JS -->
+          </div>
+
+        </div>
+        <!-- ==================== TAB: WATER TRACKER ==================== -->
+        <div id="tab-water" class="spa-tab"
+          style="display:none; height: calc(100vh - 40px); display: flex; flex-direction: column;">
+          <button class="btn btn-outline back-to-dash"
+            style="margin-bottom: 0.5rem; align-self: flex-start; padding: 0.35rem 0.75rem; font-size: 0.8rem;"><i
+              data-lucide="arrow-left" style="width:14px; height:14px;"></i> Back to Dashboard</button>
+
+          <div class="text-center" style="margin-bottom: 1rem;">
+            <div
+              style="width: 40px; height: 40px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem auto;">
+              <i data-lucide="droplet" style="width:20px; height:20px; color: var(--primary);"></i>
+            </div>
+            <h1 style="color: var(--ink); margin-bottom: 0.25rem; font-weight: 800; font-size: 1.5rem;">Hydration
+              Tracker</h1>
+            <p class="text-muted" style="margin-bottom: 0; font-size: 0.85rem;">Track your daily water intake and build
+              a healthy habit.</p>
+          </div>
+
+          <div class="glass-panel"
+            style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); margin-bottom: 1rem; flex-shrink: 0;">
+            <h3 id="status-text"
+              style="margin-bottom: 0.25rem; color: var(--ink); font-weight: 700; font-size: 1.1rem;">You've had <span
+                id="water-count" style="color: var(--primary); font-size: 1.25rem; margin: 0 0.15rem;">0</span>
+              glass(es) today</h3>
+            <p class="text-muted" style="margin-bottom: 1rem; font-size: 0.75rem;">Goal: <span
+                id="water-goal-text">8</span> glasses per day</p>
+            <div class="water-glass-container" id="water-glass-container"
+              style="display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.25rem; flex-wrap: wrap;">
+              <!-- Glasses generated by JS -->
+            </div>
+            <div style="display: flex; gap: 0.75rem; justify-content: center;">
+              <button id="water-add" class="btn btn-primary"
+                style="min-width: 120px; padding: 0.4rem 0.75rem; font-size: 0.85rem;"><i data-lucide="plus"
+                  style="width:14px; height:14px;"></i> Add Glass</button>
+              <button id="water-remove" class="btn btn-outline"
+                style="min-width: 120px; padding: 0.4rem 0.75rem; font-size: 0.85rem;"><i data-lucide="minus"
+                  style="width:14px; height:14px;"></i> Remove Glass</button>
+            </div>
+          </div>
+          <div class="glass-panel"
+            style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; flex-shrink: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+              <div
+                style="display: flex; align-items: center; gap: 0.35rem; font-weight: 600; color: var(--ink); font-size: 0.85rem;">
+                <i data-lucide="activity" style="width:16px; height:16px; color: var(--primary);"></i> Daily Progress
+              </div>
+              <div style="text-align: right;">
+                <div id="water-pct"
+                  style="color: var(--primary); font-weight: 700; font-size: 1rem; margin-bottom: 0.1rem;">0%</div>
+                <div id="water-text-ratio" style="font-size: 0.7rem; color: var(--text-muted);">0 of 8 glasses</div>
+              </div>
+            </div>
+            <div
+              style="width: 100%; height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden; border: 1px solid var(--border);">
+              <div id="water-progress-fill"
+                style="height: 100%; background: var(--primary); width: 0%; transition: width 0.5s ease; border-radius: 4px;">
+              </div>
+            </div>
+          </div>
+          <div
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; flex-shrink: 0;">
+            <div class="glass-panel"
+              style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+              <div
+                style="width: 32px; height: 32px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i data-lucide="droplet" style="width:16px; height:16px; color: var(--primary);"></i>
+              </div>
+              <div>
+                <div style="font-weight: 700; color: var(--ink); font-size: 0.75rem;">1 Glass = 250 ml</div>
+                <div style="font-size: 0.65rem; color: var(--text-muted);">Standard glass size</div>
+              </div>
+            </div>
+            <div class="glass-panel"
+              style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+              <div
+                style="width: 32px; height: 32px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i data-lucide="calendar" style="width:16px; height:16px; color: var(--primary);"></i>
+              </div>
+              <div>
+                <div style="font-weight: 700; color: var(--ink); font-size: 0.75rem;">Keep it up!</div>
+                <div style="font-size: 0.65rem; color: var(--text-muted);">Consistency is key</div>
+              </div>
+            </div>
+            <div class="glass-panel"
+              style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+              <div
+                style="width: 32px; height: 32px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i data-lucide="target" style="width:16px; height:16px; color: var(--primary);"></i>
+              </div>
+              <div>
+                <div style="font-weight: 700; color: var(--ink); font-size: 0.75rem;">Daily Goal</div>
+                <div style="font-size: 0.65rem; color: var(--text-muted);">8 glasses (2 Liters)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel"
+            style="background: rgba(245, 185, 66, 0.1); padding: 1rem; border-radius: 12px; display: flex; align-items: flex-start; gap: 0.75rem; flex-shrink: 0;">
+            <i data-lucide="lightbulb" style="width:14px; height:14px; color: var(--accent-achievement);"></i>
+            <div style="font-size: 0.75rem; color: var(--ink);">
+              <span style="font-weight: 700; color: var(--accent-achievement);">Hydration Tip</span>
+              <span style="color: var(--text-muted); margin: 0 0.35rem;">❤️</span>
+              Drink a glass of water first thing in the morning to kickstart your metabolism!
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: CHALLENGE ==================== -->
+        <div id="tab-challenge" class="spa-tab" style="display:none;">
+          <button class="btn btn-outline back-to-dash" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"
+              style="width:16px; height:16px;"></i> Back to Dashboard</button>
+          <h2>🔥Daily Challenge</h2>
+          <div class="glass-panel"
+            style="margin-top: 1rem; text-align:center; position:relative; padding: 1.5rem 1rem;">
+
+            <div
+              style="position:absolute; top:1rem; right:1rem; display:flex; align-items:center; gap:0.5rem; color:var(--text-muted); font-size:0.875rem;">
+              <i data-lucide="flame" style="width:16px; height:16px; color:var(--accent-achievement);"></i> <span
+                id="challenge-streak">0</span>/5 Days
+            </div>
+
+            <div id="challenge-icon" style="font-size: 3rem; margin-bottom: 0.5rem;">💪</div>
+            <h3 id="challenge-title" style="margin-bottom:0.25rem;">Loading Challenge...</h3>
+            <p id="challenge-desc" class="text-muted" style="margin-bottom:1rem;">Your daily challenge will appear here.
+            </p>
+
+            <div
+              style="background:var(--bg-color); border-radius:8px; padding:1rem; display:inline-block; margin-bottom:1.5rem; border:1px solid var(--border);">
+              <div style="margin-bottom: 0.5rem; font-size:0.875rem; color:var(--subtext); font-weight:600;">Challenge
+                Timer</div>
+              <div style="display:flex; align-items:center; justify-content:center; gap:0.5rem; margin-bottom:0.5rem;">
+                <input type="number" id="timer-input" class="form-control" placeholder="Mins"
+                  style="width: 70px; padding: 0.25rem 0.5rem; text-align:center;" value="5" min="1">
+                <button id="btn-start-timer" class="btn btn-outline" style="padding: 0.25rem 0.75rem;">Start</button>
+                <button id="btn-pause-timer" class="btn btn-outline"
+                  style="padding: 0.25rem 0.75rem; display:none;">Pause</button>
+              </div>
+              <span
+                style="font-size:0.875rem; color:var(--subtext); font-weight:600; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                💪<span id="challenge-timer"
+                  style="color:var(--primary); font-size:1.2rem; font-variant-numeric: tabular-nums;">--:--</span>
+              </span>
+            </div>
+
+            <div style="margin: 0 auto 1.5rem auto; width: 100%; max-width:300px;">
+              <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                <div id="challenge-progress-fill"
+                  style="height: 100%; background: var(--success); width: 0%; transition: width 0.5s ease;"></div>
+              </div>
+            </div>
+
+            <button id="btn-complete-challenge" class="btn btn-primary"
+              style="padding: 0.75rem 2rem; font-size: 1rem; border-radius: 25px; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(91, 95, 239, 0.3);">🚀
+              Complete Challenge</button>
+            <p style="font-size: 0.75rem; margin-top: 1rem; color:var(--primary); font-weight:600;">Unlocks the
+              'Challenger' badge on your dashboard! 🏆</p>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: ACHIEVEMENTS ==================== -->
+        <div id="tab-achievements" class="spa-tab" style="display:none;">
+          <button class="btn btn-outline back-to-dash" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"
+              style="width:16px; height:16px;"></i> Back to Dashboard</button>
+          <h2>Achievements Showcase</h2>
+          <p class="text-muted mb-4">Track your milestones and unlocked badges.</p>
+
+          <div class="grid grid-3">
+            <!-- Unlocked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem;">
+              <div
+                style="background:rgba(245,158,11,0.2); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="flame" style="width:40px; height:40px; color:var(--accent-achievement);"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Streak Starter</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Started your first check-in streak.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--primary); font-weight:bold;">UNLOCKED</div>
+            </div>
+
+            <!-- Unlocked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem;">
+              <div
+                style="background:rgba(59,130,246,0.2); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="droplets" style="width:40px; height:40px; color:var(--accent-water);"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Hydration Hero</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Hit your daily water goal.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--primary); font-weight:bold;">UNLOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="target" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Challenger</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Complete 5 daily challenges.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="star" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Consistent</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Maintain a 7-day streak.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="sunrise" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Early Bird</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Workout before 8:00 AM.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="crown" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Champion</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Maintain a 30-day streak.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="moon" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Night Owl</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Log a workout after 9:00 PM.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="zap" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Weekend Warrior</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Complete challenges on Sat & Sun.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+
+            <!-- Locked -->
+            <div class="glass-panel" style="text-align: center; padding: 2rem; border: 1px solid var(--border);">
+              <div
+                style="background:var(--border); width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                <i data-lucide="users" style="width:40px; height:40px; color:var(--subtext); opacity:0.3;"></i>
+              </div>
+              <h4 style="margin-bottom: 0.5rem;">Social Butterfly</h4>
+              <p class="text-muted" style="font-size: 0.875rem;">Share a milestone with friends.</p>
+              <div style="margin-top:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:bold;">LOCKED</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: SETTINGS & REMINDERS ==================== -->
+        <div id="tab-settings" class="spa-tab" style="display:none;">
+          <button class="btn btn-outline back-to-dash" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"
+              style="width:16px; height:16px;"></i> Back to Dashboard</button>
+          <h2>Settings & Reminders</h2>
+          <p class="text-muted mb-4">Manage your profile and WhatsApp notification preferences.</p>
+
+          <div class="grid grid-2">
+            <div class="glass-panel">
+              <h3 style="margin-bottom: 1.5rem; display:flex; align-items:center; gap:0.5rem;"><i
+                  data-lucide="smartphone"></i> WhatsApp Reminders</h3>
+              <div class="form-group">
+                <label class="form-label">WhatsApp Number</label>
+                <div style="display:flex; gap:0.5rem;">
+                  <input type="text" id="settings-phone" class="form-control" placeholder="e.g. 1234567890">
+                  <button id="btn-save-phone" class="btn btn-primary" style="white-space:nowrap;">Save</button>
+                </div>
+              </div>
+              <div
+                style="display:flex; align-items:center; gap:0.5rem; margin-top:1rem; color:var(--success); font-size:0.875rem;">
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--success);"></div> <span id="phone-connected-status">Connected</span>
+              </div>
+
+              <hr style="border:none; border-top:1px solid var(--border); margin:1.5rem 0;">
+
+              <h4 style="margin-bottom:1rem;">Notification Preferences</h4>
+              <div style="display:flex; flex-direction:column; gap:1rem;">
+                <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                  <span>Daily Check-In Reminder (9:00 AM)</span>
+                  <input type="checkbox" id="pref-daily-checkin" checked>
+                </label>
+                <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                  <span>Missed Day Nudge (8:00 PM)</span>
+                  <input type="checkbox" id="pref-missed-day" checked>
+                </label>
+                <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                  <span>Water Goal Reminder</span>
+                  <input type="checkbox" id="pref-water" checked>
+                </label>
+              </div>
+
+              <div style="margin-top: 2rem;">
+                <button class="btn btn-outline" style="width:100%; border-color:#25D366; color:#25D366;"
+                  onclick="window.sendWhatsAppTestMessage()"><i data-lucide="message-circle"
+                    style="width:16px; height:16px;"></i> Send Test Message</button>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <h3 style="margin-bottom: 1.5rem; display:flex; align-items:center; gap:0.5rem; color:var(--primary);"><i
+                  data-lucide="user"></i> User Profile</h3>
+              <p class="text-muted mb-4" style="font-size:0.875rem;">Manage your personal details and display name.</p>
+
+              <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="profile-name" class="form-control" placeholder="e.g. Jane Doe">
+              </div>
+
+              <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label">Nickname</label>
+                <input type="text" id="profile-nickname" class="form-control" placeholder="e.g. Janey">
+              </div>
+
+              <div class="form-group" style="margin-bottom:1.5rem;">
+                <label class="form-label">Email</label>
+                <input type="email" id="profile-email" class="form-control" placeholder="you@example.com">
+              </div>
+
+              <button class="btn btn-primary" id="btn-save-profile" style="width:100%;"><i data-lucide="save"
+                  style="width:16px; height:16px;"></i> Save Profile</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script src="assets/js/main.js?v=3"></script>
+
+  <script src="assets/js/dashboard-spa.js?v=4"></script>
+
+  <!-- WhatsApp Mock Modal -->
+
+  <div id="whatsapp-modal"
+    style="display:none; position:fixed; top:20px; right:20px; background:#25D366; color:white; padding:1rem 1.5rem; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:9999; animation: slideIn 0.3s ease-out;">
+    <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+      <i data-lucide="message-circle" style="width:24px; height:24px; color:white;"></i>
+      <h4 style="margin:0; font-size:1rem; color:white;">WhatsApp Notification Sent</h4>
+    </div>
+    <p style="margin:0; font-size:0.875rem; line-height:1.4;">"Hey User! We noticed you missed your FitLife check-in
+      today. Don't let your streak die, get back on track tomorrow! 💪"</p>
+  </div>
+
+  <!-- Ingredients Modal -->
+
+  <div id="ingredients-modal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
+    <div
+      style="background: var(--surface); border-radius:16px; width:90%; max-width:600px; max-height:85vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.2); position:relative; animation: slideUp 0.3s ease-out;">
+      <div
+        style="position:sticky; top:0; background: var(--surface); padding:1.5rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; z-index:10; border-radius: 16px 16px 0 0;">
+        <h3 style="margin:0; color:var(--ink); display:flex; align-items:center; gap:0.5rem;"><i
+            data-lucide="shopping-cart" style="color:var(--primary);"></i> Master Ingredients List</h3>
+        <button onclick="document.getElementById('ingredients-modal').style.display='none'"
+          style="background:none; border:none; cursor:pointer; color:var(--text-muted);"><i
+            data-lucide="x"></i></button>
+      </div>
+      <div style="padding:1.5rem;">
+        <p class="text-muted" style="margin-bottom:1.5rem;">A comprehensive shopping list covering all recipes used
+          across the Normal and Home-Ingredients diet plans.</p>
+
+        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🥗
+          Produce (Vegetables & Fruits)</h4>
+        <ul
+          style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
+          <li><span style="color:#10b981;">❤️</span> Avocado & Asparagus</li>
+          <li><span style="color:#10b981;">❤️</span> Spinach & Bok Choy</li>
+          <li><span style="color:#10b981;">❤️</span> Carrots & Celery</li>
+          <li><span style="color:#10b981;">❤️</span> Onions, Garlic & Ginger</li>
+          <li><span style="color:#10b981;">❤️</span> Potatoes & Cauliflower</li>
+          <li><span style="color:#10b981;">❤️</span> Cucumber & Tomatoes</li>
+          <li><span style="color:#10b981;">❤️</span> Fresh Mint & Lemon</li>
+          <li><span style="color:#10b981;">❤️</span> Bananas & Apples</li>
+          <li><span style="color:#10b981;">❤️</span> Mango & Mixed Berries</li>
+          <li><span style="color:#10b981;">❤️</span> Fresh Pineapple</li>
+        </ul>
+
+        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🥗
+          Proteins & Dairy</h4>
+        <ul
+          style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
+          <li><span style="color:#ef4444;">❤️</span> Eggs (1 dozen)</li>
+          <li><span style="color:#ef4444;">❤️</span> Chicken Breast</li>
+          <li><span style="color:#ef4444;">❤️</span> Salmon & Shrimp</li>
+          <li><span style="color:#ef4444;">❤️</span> Tofu & Paneer</li>
+          <li><span style="color:#ef4444;">❤️</span> Feta & Cottage Cheese</li>
+          <li><span style="color:#ef4444;">❤️</span> Greek Yogurt & Plain Curd</li>
+          <li><span style="color:#ef4444;">❤️</span> Milk (Dairy or Plant-based)</li>
+          <li><span style="color:#ef4444;">❤️</span> Turkey Slices</li>
+        </ul>
+
+        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">
+          ðŸŒ¾ Pantry (Grains, Nuts & Seeds)</h4>
+        <ul
+          style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
+          <li><span style="color:#f59e0b;">❤️</span> Whole Wheat Bread & Wraps</li>
+          <li><span style="color:#f59e0b;">â€¢</span> Corn Tortillas</li>
+          <li><span style="color:#f59e0b;">❤️</span> Whole Wheat Flour (Atta)</li>
+          <li><span style="color:#f59e0b;">❤️</span> Quinoa & Brown/White Rice</li>
+          <li><span style="color:#f59e0b;">❤️</span> Rolled Oats & Poha</li>
+          <li><span style="color:#f59e0b;">❤️</span> Semolina (Suji) & Besan</li>
+          <li><span style="color:#f59e0b;">❤️</span> Yellow & Moong Dal</li>
+          <li><span style="color:#f59e0b;">❤️</span> Chickpeas & Edamame</li>
+          <li><span style="color:#f59e0b;">❤️</span> Almonds, Walnuts, Cashews</li>
+          <li><span style="color:#f59e0b;">❤️</span> Peanuts & Fox Nuts (Makhana)</li>
+          <li><span style="color:#f59e0b;">❤️</span> Chia Seeds</li>
+          <li><span style="color:#f59e0b;">❤️</span> Peanut Butter & Hummus</li>
+          <li><span style="color:#f59e0b;">❤️</span> Olive Oil & Ghee</li>
+          <li><span style="color:#f59e0b;">❤️</span> Mustard Seeds, Cumin, Turmeric</li>
+          <li><span style="color:#f59e0b;">❤️</span> Taco Seasoning & Black Salt</li>
+          <li><span style="color:#f59e0b;">❤️</span> Soy Sauce & Vegetable Broth</li>
+          <li><span style="color:#f59e0b;">❤️</span> Protein Powder</li>
+        </ul>
+      </div>
+      <div
+        style="position:sticky; bottom:0; background:#f8f7ff; padding:1.25rem 1.5rem; border-top:1px solid var(--border); border-radius: 0 0 16px 16px; text-align:right;">
+        <button onclick="document.getElementById('ingredients-modal').style.display='none'" class="btn btn-primary"
+          style="padding:0.5rem 1.5rem;">Done</button>
+      </div>
+    </div>
+
+  </div>
+
+  <style>
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+  </script>
+
+</body>
+
+</html>
