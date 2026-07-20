@@ -152,8 +152,8 @@
   <!-- Navigation -->
   <nav class="navbar">
     <div class="container" style="justify-content: center;">
-      <div class="nav-brand">
-        <span style="font-size: 1.8rem;">💪</span> FitLife Setup
+      <a href="index.html" class="nav-brand" style="text-decoration: none;">
+        <span style="font-size: 1.8rem;">💪</span> FitLife </a>Setup
       </div>
     </div>
   </nav>
@@ -616,26 +616,26 @@
       function validateCurrentStep() {
         if (currentStep === 3) {
           if (!document.getElementById('age').value || !document.getElementById('gender').value || !document.getElementById('dob').value) {
-            alert('Please fill out all fields.'); return false;
+            showToast('Please fill out all fields.'); return false;
           }
         }
         if (currentStep === 4) {
           if (!document.getElementById('height').value || !document.getElementById('weight').value) {
-            alert('Please enter height and weight.'); return false;
+            showToast('Please enter height and weight.'); return false;
           }
         }
         if (currentStep === 5 && !document.getElementById('goal').value) {
-          alert('Please select a goal.'); return false;
+          showToast('Please select a goal.'); return false;
         }
         if (currentStep === 6 && !document.getElementById('activity').value) {
-          alert('Please select your activity level.'); return false;
+          showToast('Please select your activity level.'); return false;
         }
         if (currentStep === 7) {
           const prefs = document.querySelectorAll('.selectable-card.multi-select.selected');
-          if (prefs.length === 0) { alert('Please select at least one workout preference.'); return false; }
+          if (prefs.length === 0) { showToast('Please select at least one workout preference.'); return false; }
         }
         if (currentStep === 8 && !document.getElementById('diet').value) {
-          alert('Please select a diet preference.'); return false;
+          showToast('Please select a diet preference.'); return false;
         }
         return true;
       }

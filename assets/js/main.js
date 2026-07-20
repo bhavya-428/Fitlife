@@ -1,13 +1,46 @@
-﻿// FitLife Main JavaScript
+// FitLife Main JavaScript
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Mobile Menu Toggle
+  // Mobile Menu Toggle (Public Pages)
   const mobileToggle = document.querySelector('.mobile-toggle');
   const navLinks = document.querySelector('.nav-links');
 
   if (mobileToggle && navLinks) {
     mobileToggle.addEventListener('click', () => {
       navLinks.classList.toggle('active');
+    });
+  }
+
+  // Dashboard Sidebar Mobile Toggle
+  const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+  const sidebar = document.querySelector('.sidebar');
+  let sidebarOverlay = document.querySelector('.sidebar-overlay');
+  
+  if (mobileMenuBtn && sidebar) {
+    // If overlay doesn't exist, create it
+    if (!sidebarOverlay) {
+      sidebarOverlay = document.createElement('div');
+      sidebarOverlay.className = 'sidebar-overlay';
+      document.body.appendChild(sidebarOverlay);
+    }
+    
+    const toggleSidebar = () => {
+      sidebar.classList.toggle('open');
+      sidebarOverlay.classList.toggle('active');
+    };
+    
+    mobileMenuBtn.addEventListener('click', toggleSidebar);
+    sidebarOverlay.addEventListener('click', toggleSidebar);
+    
+    // Close sidebar on link click (for mobile)
+    const sidebarLinks = sidebar.querySelectorAll('.sidebar-link, a');
+    sidebarLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('open');
+          sidebarOverlay.classList.remove('active');
+        }
+      });
     });
   }
 
@@ -48,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       const emailInput = document.getElementById('email');
       const passwordInput = document.getElementById('password');
-      const enteredEmail = emailInput ? emailInput.value : '';
+      const enteredEmail = emailInput ? emailInput.value.trim().toLowerCase() : '';
       const enteredPassword = passwordInput ? passwordInput.value : '';
 
       let storedUser = JSON.parse(localStorage.getItem('fitlife_user'));
@@ -63,7 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('fitlife_user', JSON.stringify(storedUser));
       }
 
-      if (enteredEmail === storedUser.email && enteredPassword === storedUser.password) {
+      const storedEmail = (storedUser.email || '').trim().toLowerCase();
+      if (enteredEmail === storedEmail && enteredPassword === storedUser.password) {
         localStorage.setItem('fitlife_auth', 'true');
         
         // Logging in implies existing account, so bypass setup
@@ -85,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         window.location.href = 'dashboard.html';
       } else {
-        alert('Invalid email or password. Please try again.');
+        showToast('Invalid email or password. Please try again.');
       }
     });
   }
@@ -123,4 +157,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+});
+
+// Global Toast Notification System
+window.showToast = function(message, type = 'error') {
+  let toast = document.getElementById('custom-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'custom-toast';
+    document.body.appendChild(toast);
+  }
+  toast.className = `toast-notification show ${type}`;
+  toast.innerHTML = type === 'error' ? `⚠️ ${message}` : `✅ ${message}`;
+  
+  setTimeout(() => {
+    toast.className = `toast-notification ${type}`;
+  }, 3000);
+};
+
+// Mobile Navigation Toggle
+document.addEventListener('DOMContentLoaded', () => {
+  const mobileToggle = document.querySelector('.mobile-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  
+  if (mobileToggle && navLinks) {
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!mobileToggle.contains(e.target) && !navLinks.contains(e.target) && navLinks.classList.contains('active')) {
+        navLinks.classList.remove('active');
+      }
+    });
+  }
 });

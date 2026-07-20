@@ -58,6 +58,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (targetId === 'tab-workout') {
       if (typeof window.restoreWorkoutState === 'function') window.restoreWorkoutState();
     }
+    
+    // Close mobile sidebar on navigation
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+    if (sidebar) sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('active');
+  }
+
+  // --- MOBILE SIDEBAR LOGIC ---
+  let overlay = document.querySelector('.sidebar-overlay');
+  const sidebar = document.querySelector('.sidebar');
+  if (!overlay && sidebar) {
+    overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    // Insert before sidebar so it's in the same stacking context, but z-index handles the layering
+    sidebar.parentNode.insertBefore(overlay, sidebar);
+  }
+  
+  const mobileMenuBtns = document.querySelectorAll('.mobile-menu-btn');
+  
+  mobileMenuBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (sidebar) sidebar.classList.add('open');
+      if (overlay) overlay.classList.add('active');
+    });
+  });
+  
+  if (overlay) {
+    overlay.addEventListener('click', () => {
+      if (sidebar) sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
   }
 
   spaLinks.forEach(link => {
@@ -971,6 +1003,43 @@ document.addEventListener('DOMContentLoaded', () => {
     updateDashboardStats();
   };
 
+    const applyDietPreference = (plan, dietPref) => {
+      if (!dietPref || dietPref === 'No Preference' || dietPref === 'Non-Vegetarian') return plan;
+      
+      const newPlan = JSON.parse(JSON.stringify(plan));
+      
+      const substitutions = {
+        'Vegetarian': [
+          { match: /chicken|turkey|beef|steak|salmon|tuna|shrimp|mutton/gi, replace: 'Paneer' },
+          { match: /meatball/gi, replace: 'Veggie Ball' },
+          { match: /egg/gi, replace: 'Tofu' },
+          { match: /meat/gi, replace: 'Plant Protein' }
+        ],
+        'Vegan': [
+          { match: /chicken|turkey|beef|steak|salmon|tuna|shrimp|mutton|paneer/gi, replace: 'Tofu' },
+          { match: /meatball/gi, replace: 'Vegan Ball' },
+          { match: /egg|eggs/gi, replace: 'Scrambled Tofu' },
+          { match: /cheese|yogurt|curd/gi, replace: 'Vegan Alternative' },
+          { match: /milk/gi, replace: 'Almond Milk' },
+          { match: /butter|ghee/gi, replace: 'Olive Oil' },
+          { match: /whey/gi, replace: 'Plant Protein' }
+        ]
+      };
+      
+      const subs = substitutions[dietPref];
+      if (!subs) return newPlan;
+      
+      for (let key in newPlan) {
+        if (newPlan[key].title) {
+          subs.forEach(sub => {
+            newPlan[key].title = newPlan[key].title.replace(sub.match, sub.replace);
+            newPlan[key].proc = newPlan[key].proc.replace(sub.match, sub.replace.toLowerCase());
+          });
+        }
+      }
+      return newPlan;
+    };
+
     const renderDietPlan = () => {
       let activePlan;
       if(currentDay === 1 || currentDay === 4) activePlan = currentDietType === 'normal' ? d1 : h1;
@@ -978,7 +1047,13 @@ document.addEventListener('DOMContentLoaded', () => {
       else if(currentDay === 3 || currentDay === 6) activePlan = currentDietType === 'normal' ? d3 : h3;
       
       if(currentDay === 0) {
-        const activePlan = currentDietType === 'normal' ? sunNormal : sunHome;
+        activePlan = currentDietType === 'normal' ? sunNormal : sunHome;
+      }
+      
+      // Apply dynamic diet substitutions
+      activePlan = applyDietPreference(activePlan, profile.diet);
+      
+      if(currentDay === 0) {
         
         const renderNode = (mealType, mealData) => {
           const completedKey = `${currentDietType}_${currentDay}_${mealType}`;
