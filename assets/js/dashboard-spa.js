@@ -237,96 +237,99 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- WHATSAPP REMINDER LOGIC ---
-  window.triggerWhatsAppReminder = function (force = false, customMessage = null) {
+  // --- EMAIL REMINDER LOGIC ---
+  window.triggerEmailReminder = async function (force = false, customMessage = null) {
     const today = new Date().toDateString();
     const lastCheckIn = localStorage.getItem('fitlife_last_checkin');
 
-    // Don't send if they checked in today (unless forced)
     if (!force && lastCheckIn === today) {
-      console.log("User already checked in. Skipping WhatsApp reminder.");
+      console.log("User already checked in. Skipping Email reminder.");
       return;
     }
 
     const u = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
-    let phoneNumber = u.phone || document.getElementById('settings-phone')?.value;
+    let emailAddress = u.email || document.getElementById('settings-email')?.value;
 
-    if (phoneNumber) {
-      if (phoneNumber.length === 10) phoneNumber = '91' + phoneNumber;
-      phoneNumber = phoneNumber.replace(/\D/g, ''); // Clean number
-      
+    if (emailAddress) {
       const messageText = customMessage || `Hi ${u.name || 'there'}! It's time for your daily workout. You haven't checked in yet today. Keep up your streak! 💪`;
-      const message = encodeURIComponent(messageText);
-      const waUrl = `https://wa.me/${phoneNumber}?text=${message}`;
-
-      window.open(waUrl, '_blank');
-      localStorage.setItem('fitlife_last_wa_reminder', today);
+      
+      try {
+        const response = await fetch('http://localhost:3001/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailAddress, message: messageText })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alert("Success! The real email has been sent to your inbox. Check your email!");
+          localStorage.setItem('fitlife_last_email_reminder', today);
+        } else {
+          alert("Failed to send test email. Is the Node server running?");
+        }
+      } catch (e) {
+        console.error(e);
+        alert("Could not connect to Email Server. Make sure 'node email-server.js' is running on port 3001.");
+      }
     } else {
-      alert("Please save your WhatsApp Number first!");
+      alert("Please save your Email Address first!");
     }
   };
 
-  window.sendWhatsAppTestMessage = function() {
-    window.triggerWhatsAppReminder(true, "This is a test message from FitLife! Your WhatsApp integration is working perfectly. 💪");
+  window.sendEmailTestMessage = function() {
+    window.triggerEmailReminder(true, "This is a test message from FitLife! Your Email integration is working perfectly. 💪");
   };
 
   // --- SETTINGS TAB LOGIC ---
-  const btnSavePhone = document.getElementById('btn-save-phone');
-  const inputPhone = document.getElementById('settings-phone');
-  const phoneStatus = document.getElementById('phone-connected-status');
+  const btnSaveEmail = document.getElementById('btn-save-email');
+  const inputEmail = document.getElementById('settings-email');
+  const emailStatus = document.getElementById('email-connected-status');
   
-  if (btnSavePhone && inputPhone) {
+  if (btnSaveEmail && inputEmail) {
     const u = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
-    if (u.phone) {
-      inputPhone.value = u.phone;
-      if (phoneStatus) {
-        phoneStatus.textContent = "Connected";
-        phoneStatus.style.color = "var(--success)";
+    if (u.email) {
+      inputEmail.value = u.email;
+      if (emailStatus) {
+        emailStatus.textContent = "Connected";
+        emailStatus.style.color = "var(--success)";
       }
     } else {
-      if (phoneStatus) {
-        phoneStatus.textContent = "Not Connected";
-        phoneStatus.style.color = "var(--text-muted)";
+      if (emailStatus) {
+        emailStatus.textContent = "Not Connected";
+        emailStatus.style.color = "var(--text-muted)";
       }
     }
 
-    btnSavePhone.addEventListener('click', () => {
-      const val = inputPhone.value.trim();
-      if (val.length < 10) {
-        alert("Please enter a valid phone number.");
+    btnSaveEmail.addEventListener('click', () => {
+      const val = inputEmail.value.trim();
+      if (!val.includes('@')) {
+        alert("Please enter a valid email address.");
         return;
       }
-      u.phone = val;
+      u.email = val;
       localStorage.setItem('fitlife_user', JSON.stringify(u));
       
-      if (phoneStatus) {
-        phoneStatus.textContent = "Connected";
-        phoneStatus.style.color = "var(--success)";
+      // Tell backend about the new email for cron jobs
+      fetch('http://localhost:3001/update-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: val })
+      }).catch(console.error);
+      
+      if (emailStatus) {
+        emailStatus.textContent = "Connected";
+        emailStatus.style.color = "var(--success)";
       }
       
-      const orig = btnSavePhone.textContent;
-      btnSavePhone.textContent = "Saved!";
-      setTimeout(() => { btnSavePhone.textContent = orig; }, 2000);
+      const orig = btnSaveEmail.textContent;
+      btnSaveEmail.textContent = "Saved!";
+      setTimeout(() => { btnSaveEmail.textContent = orig; }, 2000);
     });
   }
 
-  function checkDailyWhatsAppReminder() {
-    const today = new Date().toDateString();
-    const lastReminder = localStorage.getItem('fitlife_last_wa_reminder');
-    if (lastReminder === today) return;
-
-    const now = new Date();
-    // Daily 9 AM automatic reminder
-    if (now.getHours() === 9) {
-      const prefDaily = document.getElementById('pref-daily-checkin');
-      if (!prefDaily || prefDaily.checked) {
-        triggerWhatsAppReminder(false, "Good morning! It's 9:00 AM. Time for your daily FitLife check-in!");
-      }
-    }
-  }
-
-  setInterval(checkDailyWhatsAppReminder, 60000);
-  checkDailyWhatsAppReminder();
+  // The daily email reminder logic has been moved to the Node.js backend server
+  // to ensure it runs even when the browser is closed.
 
   // --- BMI CALCULATOR DUAL SYNC LOGIC ---
   const bFt = document.getElementById('bmi-ft');
@@ -618,22 +621,22 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       
       h1 = {
-        b: { title: 'Paneer Paratha with Extra Ghee', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 600, pro: 22, img: 'assets/images/diet/gain_h1_b.jpg', proc: '2 stuffed parathas with ghee and full fat curd.' },
-        l: { title: 'Heavy Thali (Rice, Dal, Paneer)', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 800, pro: 30, img: 'assets/images/diet/gain_h1_l.jpg', proc: 'Large bowl of rice, thick dal, paneer curry, and 2 rotis.' },
-        s: { title: 'Roasted Peanuts & Banana', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 450, pro: 15, img: 'assets/images/diet/gain_h1_s.jpg', proc: '1 cup of roasted peanuts and 2 large bananas.' },
-        d: { title: 'Soya Chunks Curry & Rice', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 700, pro: 40, img: 'assets/images/diet/gain_h1_d.jpg', proc: 'High protein soya chunks cooked in rich gravy with plenty of rice.' }
+        b: { title: 'Paratha with Butter', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 600, pro: 22, img: 'assets/images/diet/gain_h1_b.png', proc: 'A delicious Aloo Paratha with a melting dollop of butter.' },
+        l: { title: 'Heavy Thali (Rice, Dal, Paneer)', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 800, pro: 30, img: 'assets/images/diet/gain_h1_l.png', proc: 'A traditional Indian Thali featuring rice, dal, paneer curry, and salad.' },
+        s: { title: 'Peanut Butter Banana Slices', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 450, pro: 15, img: 'assets/images/diet/gain_h1_s.png', proc: 'Banana slices topped with creamy peanut butter, chocolate chips, and chia seeds.' },
+        d: { title: 'Chicken Curry & Cauliflower Rice', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 700, pro: 40, img: 'assets/images/diet/gain_h1_d.png', proc: 'A bowl of rich chicken curry served with a side of cauliflower rice.' }
       };
       h2 = {
-        b: { title: 'Besan Chilla with Cheese', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 550, pro: 20, img: 'assets/images/diet/gain_h2_b.jpg', proc: '3 besan chillas cooked in oil, stuffed with grated cheese.' },
-        l: { title: 'Rajma Chawal', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 750, pro: 25, img: 'assets/images/diet/gain_h2_l.jpg', proc: 'Large bowl of kidney beans curry with generous portion of rice and ghee.' },
-        s: { title: 'Dates & Mixed Nuts', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 400, pro: 10, img: 'assets/images/diet/gain_h2_s.jpg', proc: 'A handful of dates and mixed cashews, almonds, and walnuts.' },
-        d: { title: '4 Rotis & Egg Curry', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 750, pro: 30, img: 'assets/images/diet/gain_h2_d.jpg', proc: 'Rich egg curry (3 eggs) served with 4 butter rotis.' }
+        b: { title: 'Besan Chilla with Cheese', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 550, pro: 20, img: 'assets/images/diet/gain_h2_b.png', proc: '3 besan chillas cooked in oil, stuffed with grated cheese.' },
+        l: { title: 'Rajma Chawal', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 750, pro: 25, img: 'assets/images/diet/gain_h2_l.png', proc: 'Large bowl of kidney beans curry with generous portion of rice and ghee.' },
+        s: { title: 'Dates & Mixed Nuts', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 400, pro: 10, img: 'assets/images/diet/gain_h2_s.png', proc: 'A handful of dates and mixed cashews, almonds, and walnuts.' },
+        d: { title: '4 Rotis & Egg Curry', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 750, pro: 30, img: 'assets/images/diet/gain_h2_d.png', proc: 'Rich egg curry (3 eggs) served with 4 butter rotis.' }
       };
       h3 = {
-        b: { title: 'Thick Poha with Peanuts', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 550, pro: 15, img: 'assets/images/diet/gain_h3_b.jpg', proc: 'Large bowl of poha loaded with peanuts and boiled potatoes.' },
-        l: { title: 'Curd Rice & Potato Fry', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 700, pro: 18, img: 'assets/images/diet/gain_h3_l.jpg', proc: 'Thick curd rice mixed with tempered spices and crispy potato fry.' },
-        s: { title: 'Protein Ladoo & Milk', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 450, pro: 20, img: 'assets/images/diet/gain_h3_s.jpg', proc: '2 homemade dry fruit ladoos with a glass of full cream milk.' },
-        d: { title: 'Aloo Paratha (3 pcs)', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 800, pro: 15, img: 'assets/images/diet/gain_h3_d.jpg', proc: '3 thick aloo parathas with a generous serving of butter and curd.' }
+        b: { title: 'Thick Poha with Peanuts', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 550, pro: 15, img: 'assets/images/diet/gain_h3_b.png', proc: 'Large bowl of poha loaded with peanuts and boiled potatoes.' },
+        l: { title: 'Curd Rice & Potato Fry', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 700, pro: 18, img: 'assets/images/diet/gain_h3_l.png', proc: 'Thick curd rice mixed with tempered spices and crispy potato fry.' },
+        s: { title: 'Protein Ladoo & Milk', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 450, pro: 20, img: 'assets/images/diet/gain_h3_s.png', proc: '2 homemade dry fruit ladoos with a glass of full cream milk.' },
+        d: { title: 'Aloo Paratha (3 pcs)', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 800, pro: 15, img: 'assets/images/diet/gain_h3_d.png', proc: '3 thick aloo parathas with a generous serving of butter and curd.' }
       };
       sunHome = {
         b: { title: 'Sunday Puri Sabzi', time: '8:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 750, pro: 18, img: 'assets/images/diet/gain_sun_home_b.jpg', proc: '4 fried puris with spicy potato curry.' },
@@ -643,16 +646,16 @@ document.addEventListener('DOMContentLoaded', () => {
       
     } else if (profile.goal === 'Maintain Fitness') {
       d1 = {
-        b: { title: 'Avocado Toast with 2 Eggs', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 450, pro: 22, img: 'assets/images/diet/maint_d1_b.jpg', proc: 'Toast 2 slices of whole wheat bread, mash avocado, poach eggs.' },
-        l: { title: 'Chicken & Quinoa Salad', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 600, pro: 45, img: 'assets/images/diet/maint_d1_l.jpg', proc: 'Grill chicken breast. Mix cooked quinoa with diced veggies and olive oil.' },
-        s: { title: 'Greek Yogurt & Almonds', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 300, pro: 18, img: 'assets/images/diet/maint_d1_s.jpg', proc: 'Plain Greek yogurt topped with berries and almonds.' },
-        d: { title: 'Baked Salmon with Brown Rice', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 550, pro: 35, img: 'assets/images/diet/maint_d1_d.jpg', proc: 'Season salmon, bake, and serve with a moderate portion of brown rice.' }
+        b: { title: 'Avocado Toast with 2 Eggs', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 450, pro: 22, img: 'assets/images/diet/maint_d1_b.png', proc: 'Toast 2 slices of whole wheat bread, mash avocado, poach eggs.' },
+        l: { title: 'Chicken & Quinoa Salad', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 600, pro: 45, img: 'assets/images/diet/maint_d1_l.png', proc: 'Grill chicken breast. Mix cooked quinoa with diced veggies and olive oil.' },
+        s: { title: 'Greek Yogurt & Almonds', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 300, pro: 18, img: 'assets/images/diet/maint_d1_s.png', proc: 'Plain Greek yogurt topped with berries and almonds.' },
+        d: { title: 'Baked Salmon with Brown Rice', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 550, pro: 35, img: 'assets/images/diet/maint_d1_d.png', proc: 'Season salmon, bake, and serve with a moderate portion of brown rice.' }
       };
       d2 = {
-        b: { title: 'Oatmeal & Boiled Eggs', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 400, pro: 20, img: 'assets/images/diet/maint_d2_b.jpg', proc: 'Oatmeal topped with fruits, alongside 2 boiled eggs.' },
-        l: { title: 'Turkey & Hummus Sandwich', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 550, pro: 30, img: 'assets/images/diet/maint_d2_l.jpg', proc: 'Whole wheat bread with turkey slices, hummus, and a side salad.' },
-        s: { title: 'Apple & Peanut Butter', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 250, pro: 8, img: 'assets/images/diet/maint_d2_s.jpg', proc: '1 large apple sliced with 2 tbsp of peanut butter.' },
-        d: { title: 'Lean Beef & Veggies', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 600, pro: 40, img: 'assets/images/diet/maint_d2_d.jpg', proc: 'Moderate portion of lean beef stir fried with plenty of mixed vegetables.' }
+        b: { title: 'Oatmeal & Boiled Eggs', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 400, pro: 20, img: 'assets/images/diet/maint_d2_b.png', proc: 'Oatmeal topped with fruits, alongside 2 boiled eggs.' },
+        l: { title: 'Turkey & Hummus Sandwich', time: '1:00 PM', icon: 'sun-dim', bg: '#f5f3ff', fg: '#7c3aed', cals: 550, pro: 30, img: 'assets/images/diet/maint_d2_l.png', proc: 'Whole wheat bread with turkey slices, hummus, and a side salad.' },
+        s: { title: 'Apple & Peanut Butter', time: '5:00 PM', icon: 'sunset', bg: '#fff5eb', fg: '#ea580c', cals: 250, pro: 8, img: 'assets/images/diet/maint_d2_s.png', proc: '1 large apple sliced with 2 tbsp of peanut butter.' },
+        d: { title: 'Lean Beef & Veggies', time: '8:00 PM', icon: 'moon', bg: '#f5f3ff', fg: '#6d28d9', cals: 600, pro: 40, img: 'assets/images/diet/maint_d2_d.png', proc: 'Moderate portion of lean beef stir fried with plenty of mixed vegetables.' }
       };
       d3 = {
         b: { title: 'Protein Smoothie Bowl', time: '7:30 AM', icon: 'sun', bg: '#fff5eb', fg: '#f97316', cals: 400, pro: 25, img: 'assets/images/diet/maint_d3_b.jpg', proc: 'Blend spinach, berries, protein powder and top with chia seeds.' },
@@ -1285,6 +1288,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.updateDashboardStats) window.updateDashboardStats();
       }
       
+      // Tell backend about the check in
+      fetch('http://localhost:3001/check-in', { method: 'POST' }).catch(console.error);
+      
       // UI feedback
       const orig = btnCheckIn.innerHTML;
       btnCheckIn.innerHTML = 'Checked In!';
@@ -1307,16 +1313,18 @@ document.addEventListener('DOMContentLoaded', () => {
       btnBreakStreak.style.color = 'var(--danger)';
       setTimeout(() => { btnBreakStreak.innerHTML = orig; btnBreakStreak.style.color = ''; }, 2000);
 
-      // WhatsApp Streak Missing Notification
+      // Email Streak Missing Notification
       const u = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
-      let phoneNumber = u.phone;
-      if (phoneNumber) {
-        if (phoneNumber.length === 10) phoneNumber = '91' + phoneNumber;
-        phoneNumber = phoneNumber.replace(/\D/g, '');
-        const message = encodeURIComponent(`Hi ${u.name || 'there'}! Oh no, you missed a day and your streak is broken! Let's get back on track! 💪`);
-        window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+      let emailAddress = u.email;
+      if (emailAddress) {
+        const message = `Hi ${u.name || 'there'}! Oh no, you missed a day and your streak is broken! Let's get back on track! 💪`;
+        fetch('http://localhost:3001/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailAddress, message: message })
+        }).catch(console.error);
       } else {
-        alert("Please set your phone number in your profile to receive WhatsApp alerts.");
+        alert("Please set your email address in your profile to receive alerts.");
       }
     });
   }

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Recommendations - FitLife</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .macro-circle {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: white; font-weight: 700;
+    }
+    .plan-tab {
+      padding: 0.75rem 2rem; border-radius: 30px; cursor: pointer;
+      font-weight: 700; transition: all 0.3s ease; border: 2px solid transparent;
+      background: var(--surface); color: var(--text-muted);
+    }
+    .plan-tab.active {
+      background: var(--primary); color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+    .rec-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+    .rec-meal-row {
+      display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .rec-meal-row:last-child { border-bottom: none; }
+    
+    .workout-exercise-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--surface);
+    }
+    .workout-exercise-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="dashboard-layout fade-in">
+      <app-sidebar></app-sidebar>
+      <div class="dashboard-content">
+        <app-navbar></app-navbar>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h1 style="color: var(--ink); margin-bottom: 0.25rem; font-weight: 800; font-size: 2.2rem;">Your Personalized Plan 🧠</h1>
+            <p class="text-muted" style="margin: 0; font-size: 1.1rem;">Dynamically calculated based on your exact body metrics.</p>
+          </div>
+          <div style="background: var(--surface); padding: 0.75rem 1.5rem; border-radius: 12px; border: 1px solid var(--border);">
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Current Goal</div>
+            <select id="goal-selector" style="border: none; background: transparent; font-weight: 800; font-size: 1.2rem; color: var(--primary); cursor: pointer; outline: none;">
+              <option value="Lose Weight">Lose Weight</option>
+              <option value="Maintain Fitness">Maintain Fitness</option>
+              <option value="Gain Weight">Gain Weight</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Metrics Overview Panel -->
+        <div class="rec-card" style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-between;">
+          <div style="flex: 1; min-width: 250px;">
+            <h3 style="margin: 0 0 0.5rem 0; color: var(--ink);">Target Nutrition</h3>
+            <p class="text-muted" style="margin: 0 0 1rem 0; font-size: 0.9rem;">Calculated via Mifflin-St Jeor Equation</p>
+            <div style="display: flex; gap: 1rem;">
+              <div class="macro-circle" style="background: #ef4444;"><span id="tdee-val" style="font-size: 1.2rem;">--</span><span style="font-size: 0.7rem; font-weight: 500;">kcal/day</span></div>
+              <div class="macro-circle" style="background: #3b82f6;"><span id="pro-val" style="font-size: 1.2rem;">--</span><span style="font-size: 0.7rem; font-weight: 500;">Protein</span></div>
+              <div class="macro-circle" style="background: #f59e0b;"><span id="carb-val" style="font-size: 1.2rem;">--</span><span style="font-size: 0.7rem; font-weight: 500;">Carbs</span></div>
+              <div class="macro-circle" style="background: #10b981;"><span id="fat-val" style="font-size: 1.2rem;">--</span><span style="font-size: 0.7rem; font-weight: 500;">Fats</span></div>
+            </div>
+          </div>
+          <div style="flex: 1; min-width: 200px; padding: 1rem; background: var(--bg-color); border-radius: 12px;">
+            <h4 style="margin: 0 0 0.5rem 0; color: var(--ink);">Your Profile Stats</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.9rem; font-weight: 600;">
+              <div>Weight: <span id="stat-weight" class="text-muted">--</span></div>
+              <div>Height: <span id="stat-height" class="text-muted">--</span></div>
+              <div>Age: <span id="stat-age" class="text-muted">--</span></div>
+              <div>BMI: <span id="stat-bmi" class="text-muted">--</span></div>
+              <div style="grid-column: span 2;">Activity: <span id="stat-activity" class="text-muted">--</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plans Switcher -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center;">
+          <div class="plan-tab active" data-plan="1">Option 1</div>
+          <div class="plan-tab" data-plan="2">Option 2</div>
+          <div class="plan-tab" data-plan="3">Option 3</div>
+        </div>
+
+        <!-- Plans Content -->
+        <div class="grid grid-2" style="gap: 2rem; margin-bottom: 3rem;">
+          
+          <!-- Diet Plan Column -->
+          <div class="rec-card">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+              <div style="width: 40px; height: 40px; border-radius: 12px; background: #eaf1fb; color: #3b82f6; display: flex; align-items: center; justify-content: center;"><i data-lucide="utensils" style="width: 20px; height: 20px;"></i></div>
+              <h2 style="margin: 0; color: var(--ink);">Diet Plan</h2>
+            </div>
+            <div id="diet-plan-container">
+              <!-- Dynamically populated -->
+            </div>
+            <div style="margin-top: 1.5rem; padding: 1rem; background: #e0f2f1; border-radius: 8px; color: #0f766e; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-lucide="droplets" style="width: 20px; height: 20px;"></i>
+              Water Intake Goal: <span id="water-intake-goal">8</span> Glasses
+            </div>
+          </div>
+
+          <!-- Workout Plan Column -->
+          <div class="rec-card">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+              <div style="width: 40px; height: 40px; border-radius: 12px; background: #fae8ff; color: #d946ef; display: flex; align-items: center; justify-content: center;"><i data-lucide="dumbbell" style="width: 20px; height: 20px;"></i></div>
+              <h2 style="margin: 0; color: var(--ink);">Workout Plan</h2>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem;">
+              <div style="background: var(--bg-color); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; color: var(--text-muted);"><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> <span id="workout-duration">--</span></div>
+              <div style="background: var(--bg-color); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; color: var(--text-muted);"><i data-lucide="bar-chart" style="width: 14px; height: 14px; vertical-align: middle;"></i> <span id="workout-level">--</span></div>
+            </div>
+            <div id="workout-plan-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/recommendations.js"></script>
+  <script>
+    lucide.createIcons();
+    
+    // Set sidebar active state explicitly since components.js defaults to diet-plans
+    setTimeout(() => {
+      document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+      const recLink = document.querySelector('.sidebar-nav a[href="recommendations.html"]');
+      if (recLink) recLink.classList.add('active');
+    }, 100);
+  </script>
+</body>
+</html>

@@ -1466,17 +1466,17 @@
           <div class="grid grid-2">
             <div class="glass-panel">
               <h3 style="margin-bottom: 1.5rem; display:flex; align-items:center; gap:0.5rem;"><i
-                  data-lucide="smartphone"></i> WhatsApp Reminders</h3>
+                  data-lucide="mail"></i> Email Reminders</h3>
               <div class="form-group">
-                <label class="form-label">WhatsApp Number</label>
+                <label class="form-label">Email Address</label>
                 <div style="display:flex; gap:0.5rem;">
-                  <input type="text" id="settings-phone" class="form-control" placeholder="e.g. 1234567890">
-                  <button id="btn-save-phone" class="btn btn-primary" style="white-space:nowrap;">Save</button>
+                  <input type="email" id="settings-email" class="form-control" placeholder="e.g. hello@example.com">
+                  <button id="btn-save-email" class="btn btn-primary" style="white-space:nowrap;">Save</button>
                 </div>
               </div>
               <div
                 style="display:flex; align-items:center; gap:0.5rem; margin-top:1rem; color:var(--success); font-size:0.875rem;">
-                <div style="width:8px; height:8px; border-radius:50%; background:var(--success);"></div> <span id="phone-connected-status">Connected</span>
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--success);"></div> <span id="email-connected-status">Connected</span>
               </div>
 
               <hr style="border:none; border-top:1px solid var(--border); margin:1.5rem 0;">
@@ -1498,9 +1498,9 @@
               </div>
 
               <div style="margin-top: 2rem;">
-                <button class="btn btn-outline" style="width:100%; border-color:#25D366; color:#25D366;"
-                  onclick="window.sendWhatsAppTestMessage()"><i data-lucide="message-circle"
-                    style="width:16px; height:16px;"></i> Send Test Message</button>
+                <button class="btn btn-outline" style="width:100%; border-color:#4f46e5; color:#4f46e5;"
+                  onclick="window.sendEmailTestMessage()"><i data-lucide="mail"
+                    style="width:16px; height:16px;"></i> Send Test Email</button>
               </div>
             </div>
 

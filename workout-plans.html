@@ -51,241 +51,68 @@
             </div>
           </div>
 
+          
           <!-- Cards Grid -->
-          <div class="grid grid-3" style="gap: 1.5rem; margin-bottom: 3rem;">
-            
-            <!-- Card 1: Cardio -->
-            <div class="dash-workout-card" data-category="cardio">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #e6f6ee;">
-                  <img src="assets/images/workouts/brisk_walking.png" alt="Brisk Walking" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Brisk Walking</h3>
-                  <div class="dash-workout-badge beginner">Beginner</div>
-                  <p class="text-muted dash-workout-desc">A great low-impact exercise to get your heart rate up.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 30 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 150 kcal</span>
-              </div>
-              <button class="btn btn-primary workout-complete-btn" data-workout="Brisk Walking" data-mins="30" style="width: 100%; border-radius: 8px; font-weight: 600;" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
+          <div id="workouts-grid" class="grid grid-3" style="gap: 1.5rem; margin-bottom: 3rem;"></div>
 
-            <!-- Card 2: Strength -->
-            <div class="dash-workout-card" data-category="strength">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #eaf1fb;">
-                  <img src="assets/images/workouts/squats.png" alt="Bodyweight Squats" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Bodyweight Squats</h3>
-                  <div class="dash-workout-badge intermediate">Intermediate</div>
-                  <p class="text-muted dash-workout-desc">Build lower body strength and improve mobility.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="repeat" class="dash-workout-meta-icon"></i> 3 Sets x 15 Reps</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 100 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Bodyweight Squats" data-mins="10" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
+          <script>
+            (function() {
+              const grid = document.getElementById('workouts-grid');
+              const profile = JSON.parse(localStorage.getItem('fitlife_profile') || '{}');
+              const goal = profile.goal || 'Lose Weight';
 
-            <!-- Card 3: Strength -->
-            <div class="dash-workout-card" data-category="strength">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #f3e8fc;">
-                  <img src="assets/images/workouts/pushups.png" alt="Push-ups" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Push-ups</h3>
-                  <div class="dash-workout-badge intermediate">Intermediate</div>
-                  <p class="text-muted dash-workout-desc">Essential upper body strength building.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="repeat" class="dash-workout-meta-icon"></i> 3 Sets x 10 Reps</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 80 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Push-ups" data-mins="10" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
+              const workoutsDb = {
+                'Gain Weight': [
+                  { title: 'Barbell Squats', cat: 'strength', badge: 'Advanced', desc: 'Heavy compound movement for massive leg growth.', meta1: '3 Sets x 8 Reps', meta2: '200 kcal', mins: 20, icon: '🏋️‍♂️', bg: '#eaf1fb' },
+                  { title: 'Deadlifts', cat: 'strength', badge: 'Advanced', desc: 'Build overall raw strength and thick back muscles.', meta1: '3 Sets x 5 Reps', meta2: '250 kcal', mins: 25, icon: '🏋️‍♂️', bg: '#fae8ff' },
+                  { title: 'Bench Press', cat: 'strength', badge: 'Intermediate', desc: 'Essential for building a strong, broad chest.', meta1: '3 Sets x 10 Reps', meta2: '150 kcal', mins: 15, icon: '🏋️‍♂️', bg: '#fff4e5' },
+                  { title: 'Pull-ups', cat: 'strength', badge: 'Intermediate', desc: 'Bodyweight exercise for a wide, muscular back.', meta1: '3 Sets to Failure', meta2: '100 kcal', mins: 10, icon: '🤸‍♂️', bg: '#eaf8f8' },
+                  { title: 'Dumbbell Lunges', cat: 'strength', badge: 'Intermediate', desc: 'Unilateral leg exercise for balance and strength.', meta1: '3 Sets x 12 Reps', meta2: '120 kcal', mins: 15, icon: '🦵', bg: '#fff4e5' },
+                  { title: 'Active Stretch', cat: 'flexibility', badge: 'Beginner', desc: 'Active recovery is vital for muscle growth.', meta1: '15 min', meta2: '50 kcal', mins: 15, icon: '🧘', bg: '#e0f2f1' }
+                ],
+                'Lose Weight': [
+                  { title: 'HIIT Sprints', cat: 'cardio', badge: 'Advanced', desc: 'High intensity interval training for maximum calorie burn.', meta1: '20 min', meta2: '300 kcal', mins: 20, icon: '🏃‍♂️', bg: '#ffe4e6' },
+                  { title: 'Jump Rope', cat: 'cardio', badge: 'Advanced', desc: 'High intensity cardio to improve coordination.', meta1: '15 min', meta2: '200 kcal', mins: 15, icon: '🪢', bg: '#eaf8f8' },
+                  { title: 'Brisk Walking', cat: 'cardio', badge: 'Beginner', desc: 'A great low-impact exercise to get your heart rate up.', meta1: '30 min', meta2: '150 kcal', mins: 30, icon: '🚶‍♂️', bg: '#e6f6ee' },
+                  { title: 'Bodyweight Squats', cat: 'strength', badge: 'Intermediate', desc: 'Build lower body strength and burn fat.', meta1: '3 Sets x 15 Reps', meta2: '100 kcal', mins: 10, icon: '🦵', bg: '#eaf1fb' },
+                  { title: 'Push-ups', cat: 'strength', badge: 'Intermediate', desc: 'Essential upper body strength building.', meta1: '3 Sets x 10 Reps', meta2: '80 kcal', mins: 10, icon: '💪', bg: '#f3e8fc' },
+                  { title: 'Core Plank', cat: 'strength', badge: 'Advanced', desc: 'Intense core stability and endurance hold.', meta1: '3 Sets x 60 sec', meta2: '40 kcal', mins: 5, icon: '🧘', bg: '#fff4e5' }
+                ],
+                'Maintain Fitness': [
+                  { title: 'Indoor Cycling', cat: 'cardio', badge: 'Beginner', desc: 'Excellent cardiovascular workout to build endurance.', meta1: '45 min', meta2: '350 kcal', mins: 45, icon: '🚴', bg: '#eaf8f8' },
+                  { title: 'Morning Yoga', cat: 'flexibility', badge: 'Beginner', desc: 'Stretch out tight muscles and start your day right.', meta1: '15 min', meta2: '50 kcal', mins: 15, icon: '🧘', bg: '#fbeae9' },
+                  { title: 'Full Body Stretch', cat: 'flexibility', badge: 'Beginner', desc: 'Improve flexibility and reduce muscle stiffness.', meta1: '20 min', meta2: '60 kcal', mins: 20, icon: '🤸‍♂️', bg: '#e0f2f1' },
+                  { title: 'Tai Chi Flow', cat: 'flexibility', badge: 'Beginner', desc: 'Gentle moving meditation to improve balance.', meta1: '20 min', meta2: '70 kcal', mins: 20, icon: '🧘', bg: '#fae8ff' },
+                  { title: 'Pilates Core', cat: 'flexibility', badge: 'Intermediate', desc: 'Controlled movements to engage and tone the entire body.', meta1: '25 min', meta2: '120 kcal', mins: 25, icon: '🤸‍♂️', bg: '#fae8ff' },
+                  { title: 'Brisk Walking', cat: 'cardio', badge: 'Beginner', desc: 'A great low-impact exercise to maintain health.', meta1: '30 min', meta2: '150 kcal', mins: 30, icon: '🚶‍♂️', bg: '#e6f6ee' }
+                ]
+              };
 
-            <!-- Card 4: Flexibility -->
-            <div class="dash-workout-card" data-category="flexibility">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #fbeae9;">
-                  <img src="assets/images/workouts/yoga.png" alt="Morning Yoga" >
+              const wks = workoutsDb[goal] || workoutsDb['Lose Weight'];
+              grid.innerHTML = wks.map(w => `
+                <div class="dash-workout-card workout-card" data-category="${w.cat}">
+                  <div class="dash-workout-header">
+                    <div class="dash-workout-icon" style="background: ${w.bg}; display:flex; align-items:center; justify-content:center; font-size:24px;">
+                      ${w.icon}
+                    </div>
+                    <div>
+                      <h3 class="dash-workout-title">${w.title}</h3>
+                      <div class="dash-workout-badge ${w.badge.toLowerCase()}">${w.badge}</div>
+                      <p class="text-muted dash-workout-desc">${w.desc}</p>
+                    </div>
+                  </div>
+                  <div class="dash-workout-meta">
+                    <span><i data-lucide="${w.meta1.includes('min') ? 'clock' : 'repeat'}" class="dash-workout-meta-icon" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> ${w.meta1}</span>
+                    <span><i data-lucide="flame" class="dash-workout-meta-icon" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> ${w.meta2}</span>
+                  </div>
+                  <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="${w.title}" data-mins="${w.mins}" onclick="toggleWorkout(this)">Mark Complete</button>
                 </div>
-                <div>
-                  <h3 class="dash-workout-title">Morning Yoga</h3>
-                  <div class="dash-workout-badge beginner">Beginner</div>
-                  <p class="text-muted dash-workout-desc">Stretch out tight muscles and start your day right.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 15 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 50 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Morning Yoga" data-mins="15" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 5: Cardio Advanced -->
-            <div class="dash-workout-card" data-category="cardio">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: var(--surface);">
-                  <img src="assets/images/workouts/sprints.png" alt="HIIT Sprints" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">HIIT Sprints</h3>
-                  <div class="dash-workout-badge advanced">Advanced</div>
-                  <p class="text-muted dash-workout-desc">High intensity interval training for maximum calorie burn.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 20 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 300 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="HIIT Sprints" data-mins="20" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 6: Flexibility -->
-            <div class="dash-workout-card" data-category="flexibility">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #e0f2f1;">
-                  <img src="assets/images/workouts/stretch.png" alt="Full Body Stretch" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Full Body Stretch</h3>
-                  <div class="dash-workout-badge beginner">Beginner</div>
-                  <p class="text-muted dash-workout-desc">Improve flexibility and reduce muscle stiffness.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 20 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 60 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Full Body Stretch" data-mins="20" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 7: Cardio -->
-            <div class="dash-workout-card" data-category="cardio">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #eaf8f8;">
-                  <img src="assets/images/workouts/cycling.png" alt="Indoor Cycling" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Indoor Cycling</h3>
-                  <div class="dash-workout-badge beginner">Beginner</div>
-                  <p class="text-muted dash-workout-desc">Excellent cardiovascular workout to build endurance.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 45 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 350 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Indoor Cycling" data-mins="45" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 8: Strength -->
-            <div class="dash-workout-card" data-category="strength">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #fff4e5;">
-                  <img src="assets/images/workouts/plank.png" alt="Core Plank" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Core Plank</h3>
-                  <div class="dash-workout-badge advanced">Advanced</div>
-                  <p class="text-muted dash-workout-desc">Intense core stability and endurance hold.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="repeat" class="dash-workout-meta-icon"></i> 3 Sets x 60 sec</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 40 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Core Plank" data-mins="5" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 9: Flexibility -->
-            <div class="dash-workout-card" data-category="flexibility">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #fae8ff;">
-                  <img src="assets/images/workouts/pilates.png" alt="Pilates Core" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Pilates Core</h3>
-                  <div class="dash-workout-badge intermediate">Intermediate</div>
-                  <p class="text-muted dash-workout-desc">Controlled movements to engage and tone the entire body.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 25 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 120 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Pilates Core" data-mins="25" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 10: Cardio -->
-            <div class="dash-workout-card" data-category="cardio">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #eaf8f8;">
-                  <img src="assets/images/workouts/jumprope.png" alt="Jump Rope" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Jump Rope</h3>
-                  <div class="dash-workout-badge advanced">Advanced</div>
-                  <p class="text-muted dash-workout-desc">High intensity cardio to improve coordination.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 15 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 200 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Jump Rope" data-mins="15" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 11: Strength -->
-            <div class="dash-workout-card" data-category="strength">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #fff4e5;">
-                  <img src="assets/images/workouts/lunges.png" alt="Dumbbell Lunges" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Dumbbell Lunges</h3>
-                  <div class="dash-workout-badge intermediate">Intermediate</div>
-                  <p class="text-muted dash-workout-desc">Unilateral leg exercise for balance and strength.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="repeat" class="dash-workout-meta-icon"></i> 3 Sets x 12 Reps</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 120 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Dumbbell Lunges" data-mins="15" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-            <!-- Card 12: Flexibility -->
-            <div class="dash-workout-card" data-category="flexibility">
-              <div class="dash-workout-header">
-                <div class="dash-workout-icon" style="background: #fae8ff;">
-                  <img src="assets/images/workouts/taichi.png" alt="Tai Chi" >
-                </div>
-                <div>
-                  <h3 class="dash-workout-title">Tai Chi Flow</h3>
-                  <div class="dash-workout-badge beginner">Beginner</div>
-                  <p class="text-muted dash-workout-desc">Gentle moving meditation to improve balance.</p>
-                </div>
-              </div>
-              <div class="dash-workout-meta">
-                <span><i data-lucide="clock" class="dash-workout-meta-icon"></i> 20 min</span>
-                <span><i data-lucide="flame" class="dash-workout-meta-icon"></i> 70 kcal</span>
-              </div>
-              <button class="btn btn-outline workout-complete-btn dash-workout-btn" data-workout="Tai Chi Flow" data-mins="20" onclick="toggleWorkout(this)">Mark Complete</button>
-            </div>
-
-
-
-          </div>
-
+              `).join('');
+              
+              // Add a small delay to let Lucide icons render for the newly injected HTML
+              setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 100);
+            })();
+          </script>
           <!-- Bottom Banner -->
           <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
             <div style="display: flex; align-items: center; gap: 1rem;">
