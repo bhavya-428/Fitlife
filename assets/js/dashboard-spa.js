@@ -942,26 +942,56 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- DYNAMIC DAILY CHALLENGE SYSTEM ---
+  // --- TRULY RANDOM DAILY CHALLENGE SYSTEM ---
   const challengesList = [
-    { day: 0, title: "Mindful Sunday", icon: "🧘", desc: "Unwind and center yourself with 10 minutes of deep breathing and meditation.", name: "10 Min Meditation", target: 10 },
-    { day: 1, title: "Leg Day Blitz", icon: "🦵", desc: "Kickstart your week! Perform 50 bodyweight squats throughout the day.", name: "50 Squats", target: 50 },
-    { day: 2, title: "Hydration Tuesday", icon: "💧", desc: "Boost your energy and flush toxins by drinking 12 glasses (3.0 L) of water today!", name: "Hydration Challenge", target: 12 },
-    { day: 3, title: "Cardio Wednesday", icon: "🏃", desc: "Get your heart pumping with a 30-minute brisk walk or run session.", name: "30 Min Brisk Walk", target: 30 },
-    { day: 4, title: "Upper Body Blast", icon: "💪", desc: "Build upper body strength! Complete 30 push-ups in sets throughout the day.", name: "30 Push-ups", target: 30 },
-    { day: 5, title: "Flexibility Friday", icon: "🧘‍♂️", desc: "Relieve muscle tightness and improve posture with a 15-minute full body stretch.", name: "15 Min Stretching", target: 15 },
-    { day: 6, title: "Weekend HIIT Crusher", icon: "🔥", desc: "Burn maximum calories! Perform 50 jumping jacks to crush your weekend workout.", name: "50 Jumping Jacks", target: 50 }
+    { title: "Wall Sit Endurance", icon: "🦵", desc: "Build powerful leg endurance! Hold a wall sit for 45 seconds.", name: "45s Wall Sit", target: 45 },
+    { title: "HIIT Jumping Jacks", icon: "🔥", desc: "Burn maximum calories! Complete 50 fast jumping jacks.", name: "50 Jumping Jacks", target: 50 },
+    { title: "Full Body Burpee Challenge", icon: "💥", desc: "Test your stamina! Perform 20 full-body burpees today.", name: "20 Burpees", target: 20 },
+    { title: "Core Plank Master", icon: "⏱️", desc: "Engage your core! Hold an elbow plank for 60 seconds.", name: "60s Plank Hold", target: 60 },
+    { title: "Mountain Climber Surge", icon: "🏃‍♂️", desc: "Boost your heart rate! Perform 40 mountain climbers.", name: "40 Mountain Climbers", target: 40 },
+    { title: "Mindful Meditation", icon: "🧘‍♀️", desc: "Reduce stress! Take 10 minutes for mindful breathing and relaxation.", name: "10 Min Meditation", target: 10 },
+    { title: "Lower Body Squat Storm", icon: "🦵", desc: "Strengthen your glutes & quads! Do 50 deep bodyweight squats.", name: "50 Squats", target: 50 },
+    { title: "Upper Body Push-up Quest", icon: "💪", desc: "Build chest and arm strength! Complete 30 push-ups in sets.", name: "30 Push-ups", target: 30 },
+    { title: "Cardio High Knees", icon: "⚡", desc: "Sprint in place! Perform 100 high knees with high intensity.", name: "100 High Knees", target: 100 },
+    { title: "Hydration Overdrive", icon: "💧", desc: "Flush toxins and boost energy! Drink 12 full glasses (3 Liters) of water.", name: "3L Water Challenge", target: 12 },
+    { title: "Tricep Dips Power", icon: "🏋️‍♂️", desc: "Sculpt your arms! Do 20 tricep dips using a chair or bench.", name: "20 Tricep Dips", target: 20 },
+    { title: "Abdominal Bicycle Crunches", icon: "🚴", desc: "Target your obliques! Complete 30 bicycle crunches.", name: "30 Bicycle Crunches", target: 30 },
+    { title: "Explosive High Jumps", icon: "🚀", desc: "Build explosive power! Perform 25 vertical high jumps.", name: "25 High Jumps", target: 25 },
+    { title: "Daily Step Sprint", icon: "👣", desc: "Stay active all day! Reach 10,000 steps on your foot tracker.", name: "10k Step Goal", target: 10000 },
+    { title: "Full Body Stretching", icon: "🧘‍♂️", desc: "Improve flexibility! Do a 15-minute full body stretching routine.", name: "15 Min Stretch", target: 15 },
+    { title: "Walking Lunge Blitz", icon: "🚶‍♂️", desc: "Sculpt your legs! Perform 30 walking lunges (15 per leg).", name: "30 Walking Lunges", target: 30 },
+    { title: "Glute Bridge Power", icon: "🍑", desc: "Activate your posterior chain! Complete 35 glute bridges.", name: "35 Glute Bridges", target: 35 },
+    { title: "Shoulder Tap Plank", icon: "🥊", desc: "Test stability! Do 30 plank shoulder taps (15 each arm).", name: "30 Shoulder Taps", target: 30 },
+    { title: "Calf Raise Burn", icon: "🦶", desc: "Strengthen your calves! Complete 50 standing calf raises.", name: "50 Calf Raises", target: 50 },
+    { title: "Cold Water Recovery", icon: "❄️", desc: "Revitalize your body with a 2-minute cold water shower finish.", name: "Cold Hydro Recovery", target: 2 }
   ];
 
-  const todayDay = new Date().getDay();
-  const currentChallenge = challengesList[todayDay];
   const dateStr = new Date().toISOString().split('T')[0];
+
+  // Pick random challenge based on date hash so it changes every single day
+  function getChallengeForToday() {
+    let savedIdx = localStorage.getItem(`fitlife_daily_challenge_index_${dateStr}`);
+    if (savedIdx === null) {
+      let seed = 0;
+      for (let i = 0; i < dateStr.length; i++) {
+        seed = (seed << 5) - seed + dateStr.charCodeAt(i);
+        seed |= 0;
+      }
+      const randIdx = Math.abs(seed) % challengesList.length;
+      localStorage.setItem(`fitlife_daily_challenge_index_${dateStr}`, randIdx.toString());
+      savedIdx = randIdx;
+    }
+    return challengesList[parseInt(savedIdx, 10) % challengesList.length];
+  }
+
+  let currentChallenge = getChallengeForToday();
 
   const challengeIcon = document.getElementById('challenge-icon');
   const challengeTitle = document.getElementById('challenge-title');
   const challengeDesc = document.getElementById('challenge-desc');
   const challengeStreak = document.getElementById('challenge-streak');
   const btnCompleteChallenge = document.getElementById('btn-complete-challenge');
+  const btnShuffleChallenge = document.getElementById('btn-shuffle-challenge');
   const challengeProgressFill = document.getElementById('challenge-progress-fill');
 
   const dashChallengeTitle = document.getElementById('dash-challenge-title');
@@ -1024,6 +1054,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof showToast === 'function') {
           showToast(`🏆 Challenge Completed! Streak +1`);
         }
+      }
+    });
+  }
+
+  if (btnShuffleChallenge) {
+    btnShuffleChallenge.addEventListener('click', () => {
+      let randIdx;
+      do {
+        randIdx = Math.floor(Math.random() * challengesList.length);
+      } while (challengesList[randIdx].name === currentChallenge.name && challengesList.length > 1);
+
+      localStorage.setItem(`fitlife_daily_challenge_index_${dateStr}`, randIdx.toString());
+      currentChallenge = challengesList[randIdx];
+      renderChallengeUI();
+
+      if (typeof showToast === 'function') {
+        showToast(`🔀 New Challenge Selected: ${currentChallenge.name}!`);
       }
     });
   }
