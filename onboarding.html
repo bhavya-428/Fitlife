@@ -490,6 +490,19 @@
       const progressBar = document.getElementById('progress-bar');
       const stepIndicator = document.getElementById('step-indicator');
       
+      const dobInput = document.getElementById('dob');
+      function adjustDobInput() {
+        if (window.innerWidth <= 768) {
+          dobInput.type = 'text';
+          dobInput.placeholder = 'YYYY-MM-DD';
+        } else {
+          dobInput.type = 'date';
+        }
+      }
+      adjustDobInput();
+      window.addEventListener('resize', adjustDobInput);
+
+      
       function updateUI() {
         // Calculate progress starting from step 2
         const progress = ((currentStep - 2) / (totalSteps - 2)) * 100;
