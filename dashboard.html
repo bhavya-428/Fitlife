@@ -15,41 +15,68 @@
     .water-glass-container {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.5rem;
+      gap: 0.75rem;
       justify-content: center;
-      margin: 2rem 0;
+      align-items: center;
+      margin: 1.5rem 0;
     }
 
     .water-glass {
-      width: 60px;
-      height: 80px;
-      border: 3px solid var(--border);
-      border-radius: 0 0 10px 10px;
+      width: 46px;
+      height: 66px;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 3px 3px 14px 14px;
       position: relative;
       cursor: pointer;
       overflow: hidden;
-      transition: var(--transition);
-      background: var(--surface);
+      background: #ffffff;
+      transition: border-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      box-sizing: border-box;
     }
 
-    .water-glass::before {
-      content: '';
+    .water-glass:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.15);
+    }
+
+    .water-glass .liquid {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 100%;
       height: 0%;
-      background: var(--accent-water);
-      transition: height 0.5s ease;
-      opacity: 0.8;
+      background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+      transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 0 0 11px 11px;
+    }
+
+    .water-glass .liquid::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.6);
     }
 
     .water-glass.filled {
-      border-color: var(--accent-water);
+      border-color: #3b82f6;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
     }
 
-    .water-glass.filled::before {
-      height: 90%;
+    .water-glass.filled .liquid {
+      height: 86%;
+    }
+
+    @keyframes glassFillPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .water-glass.just-filled {
+      animation: glassFillPop 0.4s ease;
     }
 
     .sidebar-nav a {
@@ -106,7 +133,7 @@
             Dashboard</a>
           <a href="#" class="spa-link" data-target="tab-bmi"><i data-lucide="scale"></i> BMI Calculator</a>
           <a href="#" class="spa-link" data-target="tab-workout"><i data-lucide="dumbbell"></i> Workout Plans</a>
-          <a href="#" class="spa-link" data-target="tab-diet"><i data-lucide="utensils"></i> Diet Plans</a>
+
           <a href="#" class="spa-link" data-target="tab-water"><i data-lucide="droplets"></i> Water Tracker</a>
           <a href="#" class="spa-link" data-target="tab-challenge"><i data-lucide="target"></i> Daily Challenge</a>
           <a href="#" class="spa-link" data-target="tab-achievements"><i data-lucide="award"></i> Achievements</a>
@@ -199,19 +226,17 @@
             </div>
 
             <!-- Diet Card -->
-            <div class="glass-panel spa-link" data-target="tab-diet"
-              style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; cursor: pointer;">
+            <div class="glass-panel" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="font-size: 0.875rem; color: var(--subtext); font-weight: 600;">Diet</div>
                 <div
                   style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-diet);">
-                  <i data-lucide="fork-knife" style="width: 16px; height: 16px;"></i>
+                  <i data-lucide="utensils" style="width: 16px; height: 16px;"></i>
                 </div>
               </div>
               <div>
-                <div
-                  style="font-size: 1.2rem; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
-                  id="dash-diet-title">Diet Plan 2</div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                  id="dash-diet-title">Normal Diet</div>
                 <div style="font-size: 0.75rem; color: var(--subtext); font-weight: 500; margin-top: 0.25rem;">Today's
                   Plan</div>
               </div>
@@ -219,14 +244,16 @@
                 <div
                   style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; position: relative;">
                   <div id="dash-diet-bar"
-                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-diet); border-radius: 3px; width: 0%; transition: width 0.3s ease;">
+                    style="position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-diet); border-radius: 3px; width: 50%; transition: width 0.3s ease;">
                   </div>
                 </div>
                 <div
                   style="display: flex; justify-content: flex-end; font-size: 0.75rem; font-weight: 700; color: var(--accent-diet); margin-top: 0.25rem;">
-                  <span id="dash-diet-pct">0%</span></div>
+                  <span id="dash-diet-pct">50%</span></div>
               </div>
             </div>
+
+
 
             <!-- Water Card -->
             <div class="glass-panel spa-link" data-target="tab-water"
@@ -1153,65 +1180,6 @@
           </script>
         </div>
 
-        <!-- ==================== TAB: DIET PLANS ==================== -->
-        <div id="tab-diet" class="spa-tab" style="display:none;">
-          <button class="btn btn-outline back-to-dash"
-            style="margin-bottom: 2rem; font-size: 0.875rem;"><i data-lucide="arrow-left"
-              style="width:16px; height:16px;"></i> Back to Dashboard</button>
-
-          <div style="margin-bottom: 1rem;">
-            <h2 style="color: var(--ink); font-weight: 800; margin-bottom: 0.25rem;">Custom Diet Plan</h2>
-            <p class="text-muted" style="margin: 0;">Choose the approach that fits your lifestyle.</p>
-          </div>
-
-          <!-- Action Cards -->
-          <div style="margin-bottom: 1.5rem;">
-            <div onclick="document.getElementById('ingredients-modal').style.display='flex'"
-              style="background: #f8f7ff; border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02);"
-              onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(99,102,241,0.1)'"
-              onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.02)'">
-              <i data-lucide="shopping-basket" style="width: 32px; height: 32px; color: var(--primary);"></i>
-              <div>
-                <h4 style="margin: 0 0 0.25rem 0; font-weight: 700; color: black;">Need Ingredients?</h4>
-                <p class="text-muted" style="margin: 0; font-size: 0.875rem;">Get your weekly list of ingredients.</p>
-              </div>
-            </div>
-          </div>
-          <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
-            <div>
-              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Diet Type</div>
-              <div style="display: inline-flex; border: 1px solid var(--primary); border-radius: 12px; overflow: hidden;" id="diet-type-toggle">
-                <button class="diet-type-btn active" data-type="normal"
-                  style="padding: 0.5rem 1.25rem; border: none; background: var(--primary); color: white; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i
-                    data-lucide="home" style="width:16px; height:16px;"></i> Normal Diet</button>
-                <button class="diet-type-btn" data-type="home"
-                  style="padding: 0.5rem 1.25rem; border: none; background: var(--surface); color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i
-                    data-lucide="home" style="width:16px; height:16px;"></i> Home Ingredients</button>
-              </div>
-            </div>
-
-            <div style="width: 100%;">
-              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Weekly
-                Schedule</div>
-              <div class="diet-days-carousel" id="diet-days-toggle" style="padding-top: 5px;">
-                <button class="diet-day-btn" data-day="1">Mon</button>
-                <button class="diet-day-btn" data-day="2">Tue</button>
-                <button class="diet-day-btn" data-day="3">Wed</button>
-                <button class="diet-day-btn" data-day="4">Thu</button>
-                <button class="diet-day-btn" data-day="5">Fri</button>
-                <button class="diet-day-btn" data-day="6">Sat</button>
-                <button class="diet-day-btn" data-day="0">Sun 🥗</button>
-              </div>
-            </div>
-          </div>
-          </div>
-
-          <!-- Dynamic Content -->
-          <div id="diet-dynamic-content">
-            <!-- Inserted via JS -->
-          </div>
-
-        </div>
         <!-- ==================== TAB: WATER TRACKER ==================== -->
         <div id="tab-water" class="spa-tab"
           style="display:none; height: calc(100vh - 40px); display: flex; flex-direction: column;">
@@ -1524,85 +1492,7 @@
   <script src="assets/js/dashboard-spa.js?v=4"></script>
 
 
-  <!-- Ingredients Modal -->
 
-  <div id="ingredients-modal"
-    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
-    <div
-      style="background: var(--surface); border-radius:16px; width:90%; max-width:600px; max-height:85vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.2); position:relative; animation: slideUp 0.3s ease-out;">
-      <div
-        style="position:sticky; top:0; background: var(--surface); padding:1.5rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; z-index:10; border-radius: 16px 16px 0 0;">
-        <h3 style="margin:0; color:var(--ink); display:flex; align-items:center; gap:0.5rem;"><i
-            data-lucide="shopping-cart" style="color:var(--primary);"></i> Master Ingredients List</h3>
-        <button onclick="document.getElementById('ingredients-modal').style.display='none'"
-          style="background:none; border:none; cursor:pointer; color:var(--text-muted);"><i
-            data-lucide="x"></i></button>
-      </div>
-      <div style="padding:1.5rem;">
-        <p class="text-muted" style="margin-bottom:1.5rem;">A comprehensive shopping list covering all recipes used
-          across the Normal and Home-Ingredients diet plans.</p>
-
-        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🥗
-          Produce (Vegetables & Fruits)</h4>
-        <ul
-          style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
-          <li><span style="color:#10b981;">❤️</span> Avocado & Asparagus</li>
-          <li><span style="color:#10b981;">❤️</span> Spinach & Bok Choy</li>
-          <li><span style="color:#10b981;">❤️</span> Carrots & Celery</li>
-          <li><span style="color:#10b981;">❤️</span> Onions, Garlic & Ginger</li>
-          <li><span style="color:#10b981;">❤️</span> Potatoes & Cauliflower</li>
-          <li><span style="color:#10b981;">❤️</span> Cucumber & Tomatoes</li>
-          <li><span style="color:#10b981;">❤️</span> Fresh Mint & Lemon</li>
-          <li><span style="color:#10b981;">❤️</span> Bananas & Apples</li>
-          <li><span style="color:#10b981;">❤️</span> Mango & Mixed Berries</li>
-          <li><span style="color:#10b981;">❤️</span> Fresh Pineapple</li>
-        </ul>
-
-        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">🥗
-          Proteins & Dairy</h4>
-        <ul
-          style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
-          <li><span style="color:#ef4444;">❤️</span> Eggs (1 dozen)</li>
-          <li><span style="color:#ef4444;">❤️</span> Chicken Breast</li>
-          <li><span style="color:#ef4444;">❤️</span> Salmon & Shrimp</li>
-          <li><span style="color:#ef4444;">❤️</span> Tofu & Paneer</li>
-          <li><span style="color:#ef4444;">❤️</span> Feta & Cottage Cheese</li>
-          <li><span style="color:#ef4444;">❤️</span> Greek Yogurt & Plain Curd</li>
-          <li><span style="color:#ef4444;">❤️</span> Milk (Dairy or Plant-based)</li>
-          <li><span style="color:#ef4444;">❤️</span> Turkey Slices</li>
-        </ul>
-
-        <h4 style="color:var(--primary); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid #f0fdf4;">
-          ðŸŒ¾ Pantry (Grains, Nuts & Seeds)</h4>
-        <ul
-          style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
-          <li><span style="color:#f59e0b;">❤️</span> Whole Wheat Bread & Wraps</li>
-          <li><span style="color:#f59e0b;">❤️</span> Corn Tortillas</li>
-          <li><span style="color:#f59e0b;">❤️</span> Whole Wheat Flour (Atta)</li>
-          <li><span style="color:#f59e0b;">❤️</span> Quinoa & Brown/White Rice</li>
-          <li><span style="color:#f59e0b;">❤️</span> Rolled Oats & Poha</li>
-          <li><span style="color:#f59e0b;">❤️</span> Semolina (Suji) & Besan</li>
-          <li><span style="color:#f59e0b;">❤️</span> Yellow & Moong Dal</li>
-          <li><span style="color:#f59e0b;">❤️</span> Chickpeas & Edamame</li>
-          <li><span style="color:#f59e0b;">❤️</span> Almonds, Walnuts, Cashews</li>
-          <li><span style="color:#f59e0b;">❤️</span> Peanuts & Fox Nuts (Makhana)</li>
-          <li><span style="color:#f59e0b;">❤️</span> Chia Seeds</li>
-          <li><span style="color:#f59e0b;">❤️</span> Peanut Butter & Hummus</li>
-          <li><span style="color:#f59e0b;">❤️</span> Olive Oil & Ghee</li>
-          <li><span style="color:#f59e0b;">❤️</span> Mustard Seeds, Cumin, Turmeric</li>
-          <li><span style="color:#f59e0b;">❤️</span> Taco Seasoning & Black Salt</li>
-          <li><span style="color:#f59e0b;">❤️</span> Soy Sauce & Vegetable Broth</li>
-          <li><span style="color:#f59e0b;">❤️</span> Protein Powder</li>
-        </ul>
-      </div>
-      <div
-        style="position:sticky; bottom:0; background:#f8f7ff; padding:1.25rem 1.5rem; border-top:1px solid var(--border); border-radius: 0 0 16px 16px; text-align:right;">
-        <button onclick="document.getElementById('ingredients-modal').style.display='none'" class="btn btn-primary"
-          style="padding:0.5rem 1.5rem;">Done</button>
-      </div>
-    </div>
-
-  </div>
 
   <style>
     @keyframes slideIn {
@@ -1633,6 +1523,7 @@
   <script src="assets/js/main.js"></script>
   <script src="assets/js/components.js"></script>
   <script src="assets/js/recommendations.js"></script>
+  <script src="assets/js/water.js"></script>
   <script src="assets/js/dashboard-spa.js"></script>
   <script>
     // Initialize Lucide icons

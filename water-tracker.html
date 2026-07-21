@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,19 +11,15 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
-
 <body>
   <app-navbar></app-navbar>
-
   <main>
     <div class="dashboard-layout fade-in">
       <app-sidebar></app-sidebar>
       <div class="dashboard-content">
-
         <button class="btn btn-outline back-to-dash"
           style="margin-bottom: 0.5rem; align-self: flex-start; padding: 0.35rem 0.75rem; font-size: 0.8rem;"><i
             data-lucide="arrow-left" class="dash-workout-meta-icon"></i> Back to Dashboard</button>
-
         <div class="text-center" style="margin-bottom: 1rem;">
           <div
             style="width: 40px; height: 40px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem auto;">
@@ -35,7 +30,6 @@
           <p class="text-muted" style="margin-bottom: 0; font-size: 0.85rem;">Track your daily water intake and build a
             healthy habit.</p>
         </div>
-
         <div class="glass-panel"
           style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); margin-bottom: 1rem; flex-shrink: 0;">
           <h3 id="status-text" style="margin-bottom: 0.25rem; color: var(--ink); font-weight: 700; font-size: 1.1rem;">
@@ -112,7 +106,6 @@
             </div>
           </div>
         </div>
-
         <div class="glass-panel"
           style="background: rgba(245, 185, 66, 0.1); padding: 1rem; border-radius: 12px; display: flex; align-items: flex-start; gap: 0.75rem; flex-shrink: 0;">
           <i data-lucide="lightbulb" style="width:14px; height:14px; color: var(--accent-achievement);"></i>
@@ -123,12 +116,9 @@
           </div>
         </div>
       </div>
-
-
     </div>
     </div>
   </main>
-
   <script src="assets/js/main.js"></script>
   <script src="assets/js/components.js"></script>
   <script src="assets/js/water.js"></script>
@@ -136,5 +126,4 @@
     lucide.createIcons();
   </script>
 </body>
-
 </html>

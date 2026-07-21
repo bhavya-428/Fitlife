@@ -171,89 +171,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateDashboardWidgets();
 
-  // --- WATER TRACKER LOGIC ---
-  const waterTarget = parseInt(profile.dailyGoals?.water || '8');
-  let currentWater = parseInt(localStorage.getItem('fitlife_water') || '0');
-  
-  const waterCount = document.getElementById('water-count');
-  const waterFill = document.getElementById('water-progress-fill');
-  const glassContainer = document.getElementById('water-glass-container');
-  const dashMiniContainer = document.getElementById('dash-mini-glasses');
-
-  function initGlasses(container, isMini) {
-    if (!container) return;
-    container.innerHTML = '';
-    for (let i = 0; i < waterTarget; i++) {
-      const glass = document.createElement('div');
-      glass.className = 'water-glass';
-      if (isMini) {
-        glass.style.width = '30px';
-        glass.style.height = '40px';
-        glass.style.borderWidth = '2px';
-        glass.style.borderRadius = '0 0 4px 4px';
-      }
-      glass.dataset.index = i;
-      glass.addEventListener('click', () => toggleGlass(i));
-      container.appendChild(glass);
-    }
-  }
-
-  initGlasses(glassContainer, false);
-  initGlasses(dashMiniContainer, true);
-
-  function updateWaterUI() {
-    if (waterCount) waterCount.textContent = currentWater;
-    // Save glasses count (integer) - this is what we load on init
-    localStorage.setItem('fitlife_water', currentWater);
-    // Also save as liters for dashboard stats display
-    localStorage.setItem('fitlife_water_liters', (currentWater * 0.25).toFixed(2));
-
-    document.querySelectorAll('.water-glass').forEach((g) => {
-      const idx = parseInt(g.dataset.index);
-      if (idx < currentWater) g.classList.add('filled');
-      else g.classList.remove('filled');
-    });
-
-    const pct = Math.round((currentWater / waterTarget) * 100);
-    if (waterFill) waterFill.style.width = `${Math.min(pct, 100)}%`;
-    
-    const waterPctEl = document.getElementById('water-pct');
-    if (waterPctEl) waterPctEl.textContent = `${pct}%`;
-    
-    const waterRatioEl = document.getElementById('water-text-ratio');
-    if (waterRatioEl) waterRatioEl.textContent = `${currentWater} of ${waterTarget} glasses`;
-
-    const waterGoalText = document.getElementById('water-goal-text');
-    if (waterGoalText) waterGoalText.textContent = waterTarget;
-
-    // Update dashboard silently
-    updateDashboardWidgets();
-    if (typeof window.updateDashboardStats === 'function') window.updateDashboardStats();
-  }
-
-  function toggleGlass(index) {
-    if (index < currentWater) {
-      currentWater = index;
-    } else {
-      currentWater = index + 1;
-    }
-    updateWaterUI();
-  }
-
-  const wAdd = document.getElementById('water-add');
-  if (wAdd) wAdd.addEventListener('click', () => { if (currentWater < waterTarget) { currentWater++; updateWaterUI(); } });
-
-  const wRem = document.getElementById('water-remove');
-  if (wRem) wRem.addEventListener('click', () => { if (currentWater > 0) { currentWater--; updateWaterUI(); } });
-
-  const dAdd = document.getElementById('dash-water-add');
-  if (dAdd) dAdd.addEventListener('click', () => { if (currentWater < waterTarget) { currentWater++; updateWaterUI(); } });
-
-  const dRem = document.getElementById('dash-water-remove');
-  if (dRem) dRem.addEventListener('click', () => { if (currentWater > 0) { currentWater--; updateWaterUI(); } });
-
-  updateWaterUI();
-
   // --- STREAK CHECK-IN (Legacy logic removed, unified below) ---
 
   const breakStreakBtn = document.getElementById('btn-break-streak');
@@ -293,192 +210,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (emailAddress) {
       const messageText = customMessage || `Hi ${u.name || 'there'}! It's time for your daily workout. You haven't checked in yet today. Keep up your streak! 💪`;
       
-      try {
-        const response = await fetch(`http://${window.location.hostname}:3001/send-email`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: emailAddress, message: messageText })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-          alert("Success! The real email has been sent to your inbox. Check your email!");
-          localStorage.setItem('fitlife_last_email_reminder', today);
-        } else {
-          alert("Failed to send test email. Is the Node server running?");
-        }
-      } catch (e) {
-        console.error(e);
-        alert("Could not connect to Email Server. Make sure 'node email-server.js' is running on port 3001.");
+      // Simulate Email sending locally
+      if(typeof showToast === 'function') {
+         showToast("Simulated Email Sent! Check console for details.");
+      } else {
+         alert("Simulated Email Sent! (Backend has been removed)");
       }
+      console.log(`[SIMULATED EMAIL TO: ${emailAddress}] ${messageText}`);
+      localStorage.setItem('fitlife_last_email_reminder', today);
     } else {
-      alert("Please save your Email Address first!");
+      if(typeof showToast === 'function') {
+         showToast("Please save your Email Address first!");
+      } else {
+         alert("Please save your Email Address first!");
+      }
     }
   };
 
   window.sendEmailTestMessage = function() {
     window.triggerEmailReminder(true, "This is a test message from FitLife! Your Email integration is working perfectly. 💪");
   };
-
-  // --- SETTINGS TAB LOGIC ---
-  const btnSaveEmail = document.getElementById('btn-save-email');
-  const inputEmail = document.getElementById('settings-email');
-  const emailStatus = document.getElementById('email-connected-status');
-  
-  if (btnSaveEmail && inputEmail) {
-    const u = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
-    if (u.email) {
-      inputEmail.value = u.email;
-      if (emailStatus) {
-        emailStatus.textContent = "Connected";
-        emailStatus.style.color = "var(--success)";
-      }
-    } else {
-      if (emailStatus) {
-        emailStatus.textContent = "Not Connected";
-        emailStatus.style.color = "var(--text-muted)";
-      }
-    }
-
-    btnSaveEmail.addEventListener('click', () => {
-      const val = inputEmail.value.trim();
-      if (!val.includes('@')) {
-        alert("Please enter a valid email address.");
-        return;
-      }
-      u.email = val;
-      localStorage.setItem('fitlife_user', JSON.stringify(u));
-      
-      // Tell backend about the new email for cron jobs
-      fetch(`http://${window.location.hostname}:3001/update-email`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: val })
-      }).catch(console.error);
-      
-      if (emailStatus) {
-        emailStatus.textContent = "Connected";
-        emailStatus.style.color = "var(--success)";
-      }
-      
-      const orig = btnSaveEmail.textContent;
-      btnSaveEmail.textContent = "Saved!";
-      setTimeout(() => { btnSaveEmail.textContent = orig; }, 2000);
-    });
-  }
-
-  // The daily email reminder logic has been moved to the Node.js backend server
-  // to ensure it runs even when the browser is closed.
-
-  // --- BMI CALCULATOR DUAL SYNC LOGIC ---
-  const bFt = document.getElementById('bmi-ft');
-  const bIn = document.getElementById('bmi-in');
-  const bCm = document.getElementById('bmi-cm');
-  const bKg = document.getElementById('bmi-kg');
-  const bRes = document.getElementById('bmi-res-text');
-  const btnCalc = document.getElementById('btn-calc-bmi');
-
-  // Restore saved inputs
-  if (profile.heightCm && bCm) bCm.value = profile.heightCm;
-  if (profile.weightKg && bKg) bKg.value = profile.weightKg;
-  if (profile.bmi && bRes) {
-    bRes.textContent = profile.bmi;
-    bRes.style.color = "var(--primary)";
-  }
-
-  function bmiSyncCm() {
-    if (bFt && bFt.value) {
-      const ft = parseInt(bFt.value);
-      const inc = parseInt(bIn.value || '0');
-      bCm.value = ((ft * 12 + inc) * 2.54).toFixed(1);
-    }
-  }
-
-  function bmiSyncFt() {
-    if (bCm && bCm.value) {
-      const cm = parseFloat(bCm.value);
-      const totIn = cm / 2.54;
-      let ft = Math.floor(totIn / 12);
-      let inc = Math.round(totIn % 12);
-      if (inc === 12) { ft++; inc = 0; }
-      if (ft >= 3 && ft <= 7) {
-        bFt.value = ft;
-        bIn.value = inc;
-      } else {
-        bFt.value = ''; bIn.value = '';
-      }
-    }
-  }
-
-  // Sync the restored CM value to FT/IN immediately
-  if (bCm && bCm.value) bmiSyncFt();
-
-  if (bFt) bFt.addEventListener('change', bmiSyncCm);
-  if (bIn) bIn.addEventListener('change', bmiSyncCm);
-  if (bCm) bCm.addEventListener('input', bmiSyncFt);
-
-  if (btnCalc) {
-    btnCalc.addEventListener('click', () => {
-      const isImperial = document.getElementById('bmi-imperial').style.display === 'block';
-      let h, w;
-
-      if (isImperial) {
-        const ft = parseInt(bFt.value || '0');
-        const inc = parseInt(bIn.value || '0');
-        h = ((ft * 12) + inc) * 2.54; // Convert to cm
-        w = parseFloat(document.getElementById('bmi-lbs').value || '0') * 0.453592; // Convert to kg
-      } else {
-        h = parseFloat(bCm.value);
-        w = parseFloat(bKg.value);
-      }
-
-      if (h > 0 && w > 0) {
-        const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
-        bRes.textContent = bmi;
-        bRes.style.color = "var(--primary)";
-
-        const catEl = document.getElementById('bmi-category');
-        const marker = document.getElementById('bmi-marker');
-
-        let cat = "";
-        let pct = 0; // 0 to 100 for gauge
-
-        if (bmi < 18.5) {
-          cat = "Underweight";
-          catEl.style.color = "var(--accent-water)";
-          pct = (bmi / 18.5) * 20; // First 20%
-        } else if (bmi < 25) {
-          cat = "Normal Weight";
-          catEl.style.color = "var(--success)";
-          pct = 20 + ((bmi - 18.5) / 6.5) * 30; // Next 30%
-        } else if (bmi < 30) {
-          cat = "Overweight";
-          catEl.style.color = "var(--accent-achievement)";
-          pct = 50 + ((bmi - 25) / 5) * 20; // Next 20%
-        } else {
-          cat = "Obese";
-          catEl.style.color = "var(--danger)";
-          pct = 70 + Math.min(((bmi - 30) / 10) * 30, 30); // Last 30%
-        }
-
-        if (catEl) catEl.textContent = cat;
-        if (marker) {
-          marker.style.display = 'block';
-          marker.style.left = `${pct}%`;
-        }
-        
-        // Update global state
-        profile.bmi = bmi;
-        profile.heightCm = h;
-        profile.weightKg = w;
-        localStorage.setItem('fitlife_profile', JSON.stringify(profile));
-        updateDashboardWidgets();
-      } else {
-        alert('Please enter valid height and weight.');
-      }
-    });
-  }
 
   // --- DYNAMIC DIET & WORKOUT POPULATION ---
   const workoutList = document.getElementById('workout-dynamic-list');
@@ -574,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const dietContent = document.getElementById('diet-dynamic-content');
-  if (dietContent) {
+  if (true) {
     let currentDietType = 'normal';
     let currentDay = new Date().getDay();
 
@@ -771,29 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- DASHBOARD DYNAMIC DATA ---
-    const getDietCaloriesData = () => {
-      const today = new Date().getDay();
-      const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
-      
-      let activePlan;
-      if(today === 1 || today === 4) activePlan = dietType === 'normal' ? d1 : h1;
-      else if(today === 2 || today === 5) activePlan = dietType === 'normal' ? d2 : h2;
-      else if(today === 3 || today === 6) activePlan = dietType === 'normal' ? d3 : h3;
-      else activePlan = dietType === 'normal' ? sunNormal : sunHome;
-      
-      const completedKey = `fitlife_completed_meals`;
-      const completed = JSON.parse(localStorage.getItem(completedKey) || '{}');
-      
-      let consumed = 0;
-      let target = activePlan.b.cals + activePlan.l.cals + activePlan.d.cals + (activePlan.s ? activePlan.s.cals : 0);
-      
-      if (completed[`${dietType}_${today}_Breakfast`]) consumed += activePlan.b.cals;
-      if (completed[`${dietType}_${today}_Lunch`]) consumed += activePlan.l.cals;
-      if (activePlan.s && completed[`${dietType}_${today}_Snacks`]) consumed += activePlan.s.cals;
-      if (completed[`${dietType}_${today}_Dinner`]) consumed += activePlan.d.cals;
-
-      return { consumed, target };
-    };
+    const getDietCaloriesData = () => { return { consumed: 0, target: 0 }; };
 
     const getWorkoutMinutesData = () => {
       const today = new Date().getDay();
@@ -846,25 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progressDietBar) progressDietBar.style.width = `${Math.min(100, calPercentage)}%`;
       if (progressDietPct) progressDietPct.textContent = `${calPercentage}%`;
 
-      // --- Workout ---
-      const workoutData = getWorkoutMinutesData();
-      const workoutVal = document.getElementById('dash-workout-min');
-      const workoutBar = document.getElementById('dash-workout-bar');
-      const workoutPct = document.getElementById('dash-workout-pct');
-      
-      if (workoutVal) workoutVal.textContent = workoutData.completed;
-      const workoutPercentage = Math.round((workoutData.completed / workoutData.target) * 100);
-      if (workoutPct) workoutPct.textContent = `${workoutPercentage}%`;
-      if (workoutBar) workoutBar.style.width = `${Math.min(100, workoutPercentage)}%`;
-      
-      const progressWorkoutVal = document.getElementById('progress-workout-val');
-      const progressWorkoutBar = document.getElementById('progress-workout-bar');
-      const progressWorkoutPct = document.getElementById('progress-workout-pct');
-      if (progressWorkoutVal) progressWorkoutVal.textContent = workoutData.completed;
-      if (progressWorkoutBar) progressWorkoutBar.style.width = `${Math.min(100, workoutPercentage)}%`;
-      if (progressWorkoutPct) progressWorkoutPct.textContent = `${workoutPercentage}%`;
-
-      // --- Diet Plan name ---
+      // --- Diet Plan name & progress ---
       const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
       const dietTitle = document.getElementById('dash-diet-title');
       const planDietName = document.getElementById('plan-diet-name');
@@ -872,7 +583,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (dietTitle) dietTitle.textContent = activePlanText;
       if (planDietName) planDietName.textContent = activePlanText;
       
-      // Diet progress bar at top row
       const dietBar = document.getElementById('dash-diet-bar');
       const dietPctDisplay = document.getElementById('dash-diet-pct');
       const today = new Date().getDay();
@@ -887,43 +597,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const dietProgressPct = Math.round((completedMealsCount / totalMeals) * 100);
       if (dietBar) dietBar.style.width = `${dietProgressPct}%`;
       if (dietPctDisplay) dietPctDisplay.textContent = `${dietProgressPct}%`;
-
-      // --- Water ---
-      const waterGoal = parseFloat(localStorage.getItem('fitlife_water_goal') || '2.0');
-      // Read liters from dedicated key; fallback: convert glasses count to liters
-      const rawGlasses = parseInt(localStorage.getItem('fitlife_water') || '0');
-      const waterConsumed = parseFloat(localStorage.getItem('fitlife_water_liters') || (rawGlasses * 0.25).toFixed(2));
-      
-      const dashWaterVal = document.getElementById('dash-water-val');
-      const dashWaterBar = document.getElementById('dash-water-bar');
-      const dashWaterPct = document.getElementById('dash-water-pct');
-      if (dashWaterVal) dashWaterVal.textContent = waterConsumed.toFixed(1);
-      const waterPercentage = Math.round((waterConsumed / waterGoal) * 100);
-      if (dashWaterPct) dashWaterPct.textContent = `${waterPercentage}%`;
-      if (dashWaterBar) dashWaterBar.style.width = `${Math.min(100, waterPercentage)}%`;
-      
-      const progressWaterVal = document.getElementById('progress-water-val');
-      const progressWaterBar = document.getElementById('progress-water-bar');
-      const progressWaterPct = document.getElementById('progress-water-pct');
-      if (progressWaterVal) progressWaterVal.textContent = waterConsumed.toFixed(1);
-      if (progressWaterBar) progressWaterBar.style.width = `${Math.min(100, waterPercentage)}%`;
-      if (progressWaterPct) progressWaterPct.textContent = `${waterPercentage}%`;
-      
-      const planWaterLiters = document.getElementById('plan-water-liters');
-      const planWaterGlasses = document.getElementById('plan-water-glasses');
-      if (planWaterLiters) planWaterLiters.textContent = waterGoal.toFixed(1);
-      if (planWaterGlasses) planWaterGlasses.textContent = Math.round(waterGoal / 0.25);
-
-      // --- Challenge ---
-      const challengeKey = `fitlife_challenge_completed`;
-      const challengeCompleted = localStorage.getItem(challengeKey) === 'true';
-      const challengeBar = document.getElementById('dash-challenge-bar');
-      const challengePct = document.getElementById('dash-challenge-pct');
-      const planChallengeStatus = document.getElementById('plan-challenge-status');
-      if (challengeBar) challengeBar.style.width = challengeCompleted ? '100%' : '50%';
-      if (challengePct) challengePct.textContent = challengeCompleted ? '100%' : '50%';
-      if (planChallengeStatus) planChallengeStatus.textContent = challengeCompleted ? '30 / 30' : '15 / 30';
-
       // --- Streak Day Bubbles ---
       const streakWeekDays = document.getElementById('dash-streak-bubbles');
       if (streakWeekDays) {
@@ -1147,7 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    renderDietPlan();
+    if (dietContent) renderDietPlan();
   }
   
   // --- GLOBAL DAILY TIP ---
@@ -1172,148 +845,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Re-run lucide icons for dynamic content
   setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 100);
-
-  // --- DAILY CHALLENGE DYNAMIC LOGIC ---
-  const challenges = [
-    { icon: '🏃', title: 'Sunday Sprint', desc: 'Go for a 15-minute brisk walk or run today.' },
-    { icon: '🧘', title: 'Mindful Monday', desc: 'Complete 10 minutes of deep stretching or yoga.' },
-    { icon: '💧', title: 'Hydration Tuesday', desc: 'Drink an extra 2 glasses of water above your goal.' },
-    { icon: '💪', title: 'Warrior Wednesday', desc: 'Do 3 sets of 15 push-ups (or knee push-ups).' },
-    { icon: '🥗', title: 'Healthy Thursday', desc: 'Eat a completely plant-based meal for lunch or dinner.' },
-    { icon: '💪', title: 'Flex Friday', desc: 'Hold a plank for 60 seconds.' },
-    { icon: '🚶', title: 'Step It Up Saturday', desc: 'Reach 10,000 steps today.' }
-  ];
-
-  const today = new Date();
-  const dayIndex = today.getDay(); // 0 (Sun) to 6 (Sat)
-  const currentChallenge = challenges[dayIndex];
-
-  const cIcon = document.getElementById('challenge-icon');
-  const cTitle = document.getElementById('challenge-title');
-  const cDesc = document.getElementById('challenge-desc');
-
-  if (cIcon) cIcon.textContent = currentChallenge.icon;
-  if (cTitle) cTitle.textContent = currentChallenge.title;
-  if (cDesc) cDesc.textContent = currentChallenge.desc;
-
-  const dashChallengeTitle = document.getElementById('dash-challenge-title');
-  if (dashChallengeTitle) dashChallengeTitle.textContent = currentChallenge.title;
-
-  // User-settable Challenge Timer
-  const timerEl = document.getElementById('challenge-timer');
-  const timerInput = document.getElementById('timer-input');
-  const btnStartTimer = document.getElementById('btn-start-timer');
-  const btnPauseTimer = document.getElementById('btn-pause-timer');
-  let challengeInterval;
-  let totalSeconds = 0;
-  let isPaused = false;
-
-  if (btnStartTimer && btnPauseTimer && timerEl && timerInput) {
-    const updateTimerDisplay = () => {
-      const m = Math.floor(totalSeconds / 60);
-      const s = totalSeconds % 60;
-      timerEl.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    };
-
-    btnStartTimer.addEventListener('click', () => {
-      clearInterval(challengeInterval);
-      isPaused = false;
-      totalSeconds = parseInt(timerInput.value) * 60;
-      if (isNaN(totalSeconds) || totalSeconds <= 0) totalSeconds = 5 * 60;
-
-      updateTimerDisplay();
-      btnStartTimer.textContent = 'Restart';
-      btnPauseTimer.style.display = 'inline-block';
-      btnPauseTimer.textContent = 'Pause';
-
-      challengeInterval = setInterval(() => {
-        if (!isPaused) {
-          totalSeconds--;
-          if (totalSeconds < 0) {
-            clearInterval(challengeInterval);
-            timerEl.textContent = "00:00 (Done!)";
-            btnStartTimer.textContent = 'Start';
-            btnPauseTimer.style.display = 'none';
-            return;
-          }
-          updateTimerDisplay();
-        }
-      }, 1000);
-    });
-
-    btnPauseTimer.addEventListener('click', () => {
-      isPaused = !isPaused;
-      btnPauseTimer.textContent = isPaused ? 'Resume' : 'Pause';
-    });
-  }
-
-  const btnChal = document.getElementById('btn-complete-challenge');
-  const todayChalStr = today.toDateString();
-
-  // Restore challenge state
-  if(btnChal && localStorage.getItem('fitlife_challenge') === todayChalStr) {
-      btnChal.textContent = '🎉 Completed!';
-      btnChal.classList.remove('btn-primary');
-      btnChal.classList.add('btn-success');
-      const badge = document.getElementById('badge-challenge');
-      if(badge) badge.style.filter = 'grayscale(0)';
-  }
-
-  if(btnChal) {
-    btnChal.addEventListener('click', () => {
-      localStorage.setItem('fitlife_challenge', todayChalStr);
-      btnChal.textContent = '🎉 Completed!';
-      btnChal.classList.remove('btn-primary');
-      btnChal.classList.add('btn-success');
-      const badge = document.getElementById('badge-challenge');
-      if(badge) badge.style.filter = 'grayscale(0)';
-    });
-  }
-
-  // --- PROFILE SETTINGS LOGIC ---
-  const profileNameInput = document.getElementById('profile-name');
-  const profileNicknameInput = document.getElementById('profile-nickname');
-  const profileEmailInput = document.getElementById('profile-email');
-  const btnSaveProfile = document.getElementById('btn-save-profile');
-
-  if (profileNameInput && btnSaveProfile) {
-    const user = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
-    if (user.name) profileNameInput.value = user.name;
-    if (user.nickname) profileNicknameInput.value = user.nickname;
-    if (user.email) profileEmailInput.value = user.email;
-
-    btnSaveProfile.addEventListener('click', () => {
-      user.name = profileNameInput.value || 'nani';
-      user.nickname = profileNicknameInput.value || '';
-      user.email = profileEmailInput.value || '';
-      localStorage.setItem('fitlife_user', JSON.stringify(user));
-
-      // Update sidebar and greeting
-      const userNameDisplay = document.getElementById('user-name-display');
-      const userAvatar = document.getElementById('user-avatar');
-      const greetingName = document.getElementById('greeting-name');
-      const workoutGreetingName = document.getElementById('workout-greeting-name');
-      const displayName = user.nickname || user.name || 'User';
-      if (userNameDisplay) userNameDisplay.textContent = displayName;
-      if (userAvatar) userAvatar.textContent = displayName.charAt(0).toUpperCase();
-      if (greetingName) greetingName.textContent = user.nickname ? user.nickname : displayName.split(' ')[0];
-      if (workoutGreetingName) workoutGreetingName.textContent = user.nickname ? user.nickname : displayName.split(' ')[0];
-      
-      // Visual feedback
-      const originalText = btnSaveProfile.innerHTML;
-      btnSaveProfile.innerHTML = '<i data-lucide="check" style="width:16px; height:16px;"></i> Saved!';
-      btnSaveProfile.style.background = 'var(--success)';
-      btnSaveProfile.style.borderColor = 'var(--success)';
-      if (window.lucide) window.lucide.createIcons();
-      
-      setTimeout(() => {
-        btnSaveProfile.innerHTML = originalText;
-        btnSaveProfile.style.background = '';
-        btnSaveProfile.style.borderColor = '';
-        if (window.lucide) window.lucide.createIcons();
-      }, 2000);
-    });
-  }
 
   // --- STREAK DYNAMIC LOGIC ---
   const btnCheckIn = document.getElementById('btn-check-in');
@@ -1371,8 +902,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) window.lucide.createIcons();
       }
       
-      // Tell backend about the check in
-      fetch(`http://${window.location.hostname}:3001/check-in`, { method: 'POST' }).catch(console.error);
+      // No backend check-in required, local storage handles streak state
     });
   }
 
@@ -1397,11 +927,11 @@ document.addEventListener('DOMContentLoaded', () => {
       let emailAddress = u.email;
       if (emailAddress) {
         const message = `Hi ${u.name || 'there'}! Oh no, you missed a day and your streak is broken! Let's get back on track! 💪`;
-        fetch(`http://${window.location.hostname}:3001/send-email`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: emailAddress, message: message })
-        }).catch(console.error);
+        // Simulate email notification
+        console.log(`[SIMULATED EMAIL TO: ${emailAddress}] ${message}`);
+        if(typeof showToast === 'function') {
+           showToast("Streak Broken! (Simulated Email Notification Sent)");
+        }
       } else {
         if(typeof showToast === 'function') {
            showToast("Please set your email address in your profile to receive alerts.");
