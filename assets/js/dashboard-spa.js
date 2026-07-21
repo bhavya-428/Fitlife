@@ -942,6 +942,146 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- DYNAMIC DAILY CHALLENGE SYSTEM ---
+  const challengesList = [
+    { day: 0, title: "Mindful Sunday", icon: "🧘", desc: "Unwind and center yourself with 10 minutes of deep breathing and meditation.", name: "10 Min Meditation", target: 10 },
+    { day: 1, title: "Leg Day Blitz", icon: "🦵", desc: "Kickstart your week! Perform 50 bodyweight squats throughout the day.", name: "50 Squats", target: 50 },
+    { day: 2, title: "Hydration Tuesday", icon: "💧", desc: "Boost your energy and flush toxins by drinking 12 glasses (3.0 L) of water today!", name: "Hydration Challenge", target: 12 },
+    { day: 3, title: "Cardio Wednesday", icon: "🏃", desc: "Get your heart pumping with a 30-minute brisk walk or run session.", name: "30 Min Brisk Walk", target: 30 },
+    { day: 4, title: "Upper Body Blast", icon: "💪", desc: "Build upper body strength! Complete 30 push-ups in sets throughout the day.", name: "30 Push-ups", target: 30 },
+    { day: 5, title: "Flexibility Friday", icon: "🧘‍♂️", desc: "Relieve muscle tightness and improve posture with a 15-minute full body stretch.", name: "15 Min Stretching", target: 15 },
+    { day: 6, title: "Weekend HIIT Crusher", icon: "🔥", desc: "Burn maximum calories! Perform 50 jumping jacks to crush your weekend workout.", name: "50 Jumping Jacks", target: 50 }
+  ];
+
+  const todayDay = new Date().getDay();
+  const currentChallenge = challengesList[todayDay];
+  const dateStr = new Date().toISOString().split('T')[0];
+
+  const challengeIcon = document.getElementById('challenge-icon');
+  const challengeTitle = document.getElementById('challenge-title');
+  const challengeDesc = document.getElementById('challenge-desc');
+  const challengeStreak = document.getElementById('challenge-streak');
+  const btnCompleteChallenge = document.getElementById('btn-complete-challenge');
+  const challengeProgressFill = document.getElementById('challenge-progress-fill');
+
+  const dashChallengeTitle = document.getElementById('dash-challenge-title');
+  const dashChallengeBar = document.getElementById('dash-challenge-bar');
+  const dashChallengePct = document.getElementById('dash-challenge-pct');
+  const planChallengeName = document.getElementById('plan-challenge-name');
+  const planChallengeStatus = document.getElementById('plan-challenge-status');
+
+  const challengeCompletedKey = `fitlife_challenge_completed_${dateStr}`;
+  let isChallengeDone = localStorage.getItem(challengeCompletedKey) === 'true';
+  let challengeStreakCount = parseInt(localStorage.getItem('fitlife_challenge_streak') || '0', 10);
+
+  function renderChallengeUI() {
+    if (challengeIcon) challengeIcon.textContent = currentChallenge.icon;
+    if (challengeTitle) challengeTitle.textContent = `${currentChallenge.title} - ${currentChallenge.name}`;
+    if (challengeDesc) challengeDesc.textContent = currentChallenge.desc;
+    if (challengeStreak) challengeStreak.textContent = challengeStreakCount;
+
+    if (dashChallengeTitle) dashChallengeTitle.textContent = currentChallenge.name;
+    if (planChallengeName) planChallengeName.textContent = currentChallenge.name;
+
+    if (isChallengeDone) {
+      if (challengeProgressFill) challengeProgressFill.style.width = '100%';
+      if (dashChallengeBar) dashChallengeBar.style.width = '100%';
+      if (dashChallengePct) dashChallengePct.textContent = '100%';
+      if (planChallengeStatus) planChallengeStatus.textContent = 'Completed ✅';
+
+      if (btnCompleteChallenge) {
+        btnCompleteChallenge.innerHTML = '✅ Challenge Completed!';
+        btnCompleteChallenge.style.background = 'var(--secondary)';
+        btnCompleteChallenge.disabled = true;
+        btnCompleteChallenge.style.opacity = '0.85';
+        btnCompleteChallenge.style.cursor = 'default';
+      }
+    } else {
+      if (challengeProgressFill) challengeProgressFill.style.width = '0%';
+      if (dashChallengeBar) dashChallengeBar.style.width = '0%';
+      if (dashChallengePct) dashChallengePct.textContent = '0%';
+      if (planChallengeStatus) planChallengeStatus.textContent = `0 / ${currentChallenge.target}`;
+
+      if (btnCompleteChallenge) {
+        btnCompleteChallenge.innerHTML = '🚀 Complete Challenge';
+        btnCompleteChallenge.style.background = 'var(--primary)';
+        btnCompleteChallenge.disabled = false;
+        btnCompleteChallenge.style.opacity = '1';
+        btnCompleteChallenge.style.cursor = 'pointer';
+      }
+    }
+  }
+
+  if (btnCompleteChallenge) {
+    btnCompleteChallenge.addEventListener('click', () => {
+      if (!isChallengeDone) {
+        isChallengeDone = true;
+        challengeStreakCount += 1;
+        localStorage.setItem(challengeCompletedKey, 'true');
+        localStorage.setItem('fitlife_challenge_streak', challengeStreakCount.toString());
+        renderChallengeUI();
+
+        if (typeof showToast === 'function') {
+          showToast(`🏆 Challenge Completed! Streak +1`);
+        }
+      }
+    });
+  }
+
+  // Timer logic
+  const timerInput = document.getElementById('timer-input');
+  const btnStartTimer = document.getElementById('btn-start-timer');
+  const btnPauseTimer = document.getElementById('btn-pause-timer');
+  const timerDisplay = document.getElementById('challenge-timer');
+
+  let timerInterval = null;
+  let timerSecondsLeft = 0;
+
+  if (btnStartTimer && timerInput && timerDisplay) {
+    btnStartTimer.addEventListener('click', () => {
+      if (!timerInterval) {
+        const mins = parseInt(timerInput.value || '5', 10);
+        timerSecondsLeft = mins * 60;
+
+        btnStartTimer.style.display = 'none';
+        if (btnPauseTimer) btnPauseTimer.style.display = 'inline-block';
+
+        timerInterval = setInterval(() => {
+          timerSecondsLeft--;
+          if (timerSecondsLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerDisplay.textContent = '00:00';
+            btnStartTimer.style.display = 'inline-block';
+            if (btnPauseTimer) btnPauseTimer.style.display = 'none';
+
+            if (typeof showToast === 'function') {
+              showToast('⏰ Time is up! Great job finishing your challenge timer!');
+            }
+            return;
+          }
+
+          const m = Math.floor(timerSecondsLeft / 60).toString().padStart(2, '0');
+          const s = (timerSecondsLeft % 60).toString().padStart(2, '0');
+          timerDisplay.textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    });
+  }
+
+  if (btnPauseTimer) {
+    btnPauseTimer.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btnStartTimer.style.display = 'inline-block';
+        btnPauseTimer.style.display = 'none';
+      }
+    });
+  }
+
+  renderChallengeUI();
+
   // Initial load
   updateStreakUI();
 });
