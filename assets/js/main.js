@@ -6,43 +6,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.querySelector('.nav-links');
 
   if (mobileToggle && navLinks) {
-    mobileToggle.addEventListener('click', () => {
+    mobileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
       navLinks.classList.toggle('active');
     });
   }
 
-  // Dashboard Sidebar Mobile Toggle
-  const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-  const sidebar = document.querySelector('.sidebar');
-  let sidebarOverlay = document.querySelector('.sidebar-overlay');
-  
-  if (mobileMenuBtn && sidebar) {
-    // If overlay doesn't exist, create it
-    if (!sidebarOverlay) {
-      sidebarOverlay = document.createElement('div');
-      sidebarOverlay.className = 'sidebar-overlay';
-      document.body.appendChild(sidebarOverlay);
-    }
-    
-    const toggleSidebar = () => {
-      sidebar.classList.toggle('open');
-      sidebarOverlay.classList.toggle('active');
-    };
-    
-    mobileMenuBtn.addEventListener('click', toggleSidebar);
-    sidebarOverlay.addEventListener('click', toggleSidebar);
-    
-    // Close sidebar on link click (for mobile)
-    const sidebarLinks = sidebar.querySelectorAll('.sidebar-link, a');
-    sidebarLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-          sidebar.classList.remove('open');
-          sidebarOverlay.classList.remove('active');
-        }
-      });
-    });
-  }
+  // Dashboard Sidebar Mobile Toggle is handled in dashboard-spa.js
 
   // Theme Toggle (Light/Dark Mode)
   const themeToggle = document.getElementById('theme-toggle');
@@ -76,50 +46,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       
       const emailInput = document.getElementById('email');
       const passwordInput = document.getElementById('password');
-      const enteredEmail = emailInput ? emailInput.value.trim().toLowerCase() : '';
-      const enteredPassword = passwordInput ? passwordInput.value : '';
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+      const password = passwordInput ? passwordInput.value : '';
 
-      let storedUser = JSON.parse(localStorage.getItem('fitlife_user'));
+      // Pure Frontend Mock Login
+      const mockId = 'user-' + Date.now();
+      localStorage.setItem('fitlife_session', mockId);
+      localStorage.setItem('fitlife_user', JSON.stringify({
+        name: email.split('@')[0], // Mock name
+        email: email
+      }));
       
-      // Keep existing user if present, otherwise set Demo
-      if (!storedUser) {
-        storedUser = {
-          name: 'Bhavya',
-          email: 'v.bhavyasri@gmail.com',
-          password: '1234'
-        };
-        localStorage.setItem('fitlife_user', JSON.stringify(storedUser));
-      }
-
-      const storedEmail = (storedUser.email || '').trim().toLowerCase();
-      if (enteredEmail === storedEmail && enteredPassword === storedUser.password) {
-        localStorage.setItem('fitlife_auth', 'true');
-        
-        // Logging in implies existing account, so bypass setup
+      // If profile exists in local storage, go to dashboard, else onboarding
+      const profile = localStorage.getItem('fitlife_profile');
+      if (profile && Object.keys(JSON.parse(profile)).length > 0) {
         localStorage.setItem('fitlife_onboarding_completed', 'true');
-      
-        // Provide fallback profile data just in case to prevent empty dashboard
-        if (!localStorage.getItem('fitlife_profile')) {
-          localStorage.setItem('fitlife_profile', JSON.stringify({
-            age: 30,
-            gender: 'male',
-            weight: 75,
-            height: 180,
-            goal: 'maintain',
-            diet: 'Balanced',
-            workoutPref: ['Walking', 'Yoga'],
-            dailyGoals: { calories: 2200, water: 8, workoutMins: 30 }
-          }));
-        }
-        
         window.location.href = 'dashboard.html';
       } else {
-        showToast('Invalid email or password. Please try again.');
+        window.location.href = 'onboarding.html';
       }
     });
   }
@@ -128,7 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      localStorage.removeItem('fitlife_auth');
+      localStorage.removeItem('fitlife_session');
+      localStorage.removeItem('fitlife_user');
+      localStorage.removeItem('fitlife_profile');
       window.location.href = 'login.html';
     });
   }
@@ -138,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentPage = window.location.pathname.split('/').pop();
 
   if (protectedPages.includes(currentPage)) {
-    if (!localStorage.getItem('fitlife_auth')) {
+    if (!localStorage.getItem('fitlife_session')) {
       window.location.href = 'login.html';
     } else if (currentPage === 'dashboard.html' && !localStorage.getItem('fitlife_onboarding_completed')) {
       window.location.href = 'onboarding.html';

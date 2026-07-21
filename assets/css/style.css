@@ -239,6 +239,16 @@ a:hover { color: var(--primary-hover); }
   color: white !important;
 }
 
+.btn-success {
+  background-color: var(--success);
+  color: white !important;
+}
+.btn-success:hover {
+  background-color: #059669;
+  transform: translateY(-2px);
+  color: white !important;
+}
+
 .btn-outline {
   background-color: transparent;
   border: 2px solid var(--primary);
@@ -524,6 +534,24 @@ main {
   color: white;
   border-color: var(--primary);
 }
+
+/* Diet Days Carousel */
+.diet-days-carousel {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.diet-days-carousel::-webkit-scrollbar {
+  display: none;
+}
+.diet-days-carousel .diet-day-btn {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
 \n
 /* Dashboard Workout Cards Refactoring */
 .dash-workout-card {
@@ -631,6 +659,7 @@ main {
   padding: 2rem;
   overflow-y: auto;
   height: 100vh;
+  min-width: 0; /* Prevents flex/grid children from expanding the container beyond viewport */
 }
 
 /* Sidebar Styles */

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,22 +14,20 @@
       justify-content: center;
       padding: 2rem;
     }
-
     .auth-card {
       width: 100%;
       max-width: 400px;
     }
   </style>
 </head>
-
 <body>
   <!-- Navigation -->
   <nav class="navbar">
     <div class="container">
       <a href="index.html" class="nav-brand" style="text-decoration: none;">
-        <span style="font-size: 1.8rem;">💪</span> FitLife </a>
-      <button id="theme-toggle" class="btn btn-outline"
-        style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">👋</button>
+        <span style="font-size: 1.8rem;">💪</span> FitLife 
+      </a>
+      <button id="theme-toggle" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">🌓</button>
     </div>
   </nav>
 
@@ -39,22 +36,23 @@
       <div class="glass-panel auth-card fade-in">
         <div class="text-center" style="margin-bottom: 2rem;">
           <h2 style="color: var(--primary);">Welcome Back</h2>
-          <p class="text-muted">Login to continue your fitness journey</p>
+          <p class="text-muted">Login to your account</p>
         </div>
-
+        
         <form id="login-form">
           <div class="form-group">
             <label class="form-label" for="email">Email Address</label>
             <input type="email" id="email" class="form-control" required placeholder="you@example.com">
           </div>
+          
           <div class="form-group">
             <label class="form-label" for="password">Password</label>
-            <input type="password" id="password" class="form-control" required placeholder="❤️❤️❤️❤️❤️❤️❤️❤️">
+            <input type="password" id="password" class="form-control" required placeholder="••••••••">
           </div>
-
-          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Login</button>
         </form>
-
+        
         <div class="text-center" style="margin-top: 1.5rem;">
           <p class="text-muted">Don't have an account? <a href="register.html">Sign Up</a></p>
         </div>
@@ -63,6 +61,39 @@
   </main>
 
   <script src="assets/js/main.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const pwd = document.getElementById('password').value;
+      
+      // Basic validation
+      if (!email || !pwd) {
+        if(typeof showToast === 'function') {
+           showToast("Please enter email and password");
+        } else {
+           alert("Please enter email and password");
+        }
+        return;
+      }
+      
+      // Pure Frontend Mock
+      const mockId = 'user-' + Date.now();
+      localStorage.setItem('fitlife_session', mockId);
+      
+      let userStr = localStorage.getItem('fitlife_user');
+      if (!userStr) {
+         localStorage.setItem('fitlife_user', JSON.stringify({ name: email.split('@')[0], email: email }));
+      }
+      
+      const hasCompletedOnboarding = localStorage.getItem('fitlife_onboarding_completed');
+      if (hasCompletedOnboarding === 'true') {
+        window.location.href = 'dashboard.html';
+      } else {
+        window.location.href = 'onboarding.html';
+      }
+    });
+  </script>
 </body>
-
 </html>

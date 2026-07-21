@@ -293,64 +293,86 @@
           <div
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
 
-            <!-- Upcoming Reminders -->
-            <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
-              <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800;">Upcoming Reminders</h3>
-
-              <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%;">
-
-                <!-- Reminder 1 -->
-                <div
-                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
-                  <div
-                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(62, 157, 255, 0.1); color: var(--accent-water); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <i data-lucide="droplet" style="width: 18px; height: 18px;"></i>
+            <!-- Left Column -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              
+              <!-- Upcoming Reminders -->
+              <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800;">Upcoming Reminders</h3>
+                 <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%;">
+  
+                  <!-- Reminder 1 -->
+                  <div class="reminder-item" data-time="11:00"
+                    style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%; transition: all 0.3s ease;">
+                    <div class="reminder-icon"
+                      style="width: 36px; height: 36px; border-radius: 50%; background: rgba(62, 157, 255, 0.1); color: var(--accent-water); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <i data-lucide="droplet" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                      <div class="reminder-text" style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Drink Water</div>
+                      <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">11:00 AM</div>
+                    </div>
                   </div>
-                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Drink Water</div>
-                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">11:00 AM</div>
+  
+                  <!-- Reminder 2 -->
+                  <div class="reminder-item" data-time="13:00"
+                    style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%; transition: all 0.3s ease;">
+                    <div class="reminder-icon"
+                      style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); color: var(--accent-diet); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <i data-lucide="fork-knife" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                      <div class="reminder-text" style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Lunch</div>
+                      <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">1:00 PM</div>
+                    </div>
+                  </div>
+ 
+                  <!-- Reminder 3 -->
+                  <div class="reminder-item" data-time="18:00"
+                    style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%; transition: all 0.3s ease;">
+                    <div class="reminder-icon"
+                      style="width: 36px; height: 36px; border-radius: 50%; background: rgba(91, 95, 239, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <i data-lucide="dumbbell" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                      <div class="reminder-text" style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Evening Workout</div>
+                      <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">6:00 PM</div>
+                    </div>
+                  </div>
+ 
+                  <!-- Reminder 4 -->
+                  <div class="reminder-item" data-time="20:30"
+                    style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%; transition: all 0.3s ease;">
+                    <div class="reminder-icon"
+                      style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); color: var(--accent-diet); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <i data-lucide="fork-knife" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                      <div class="reminder-text" style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Dinner</div>
+                      <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">8:30 PM</div>
+                    </div>
+                  </div>
+  
+                </div>
+              </div>
+              
+              <!-- Today's Tip -->
+              <div class="glass-panel"
+                style="padding: 1.5rem; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;">
+                <div style="position: relative; z-index: 2; max-width: 80%;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <i data-lucide="lightbulb" style="width: 18px; height: 18px; color: var(--primary);"></i>
+                    <div style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--primary);">Today's Tip
+                    </div>
+                  </div>
+                  <div id="dynamic-tip-text"
+                    style="margin: 0; font-size: 0.9rem; color: var(--ink); font-weight: 500; line-height: 1.5;">
+                    Consistency is key! Even a 15-minute workout is better than no workout.
                   </div>
                 </div>
-
-                <!-- Reminder 2 -->
-                <div
-                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
-                  <div
-                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); color: var(--accent-diet); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <i data-lucide="fork-knife" style="width: 18px; height: 18px;"></i>
-                  </div>
-                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Lunch</div>
-                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">1:00 PM</div>
-                  </div>
+                <div id="dynamic-tip-icon" style="font-size: 3rem; z-index: 1; transform: translateY(-5px);">
+                  🔥
                 </div>
-
-                <!-- Reminder 3 -->
-                <div
-                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
-                  <div
-                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(91, 95, 239, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <i data-lucide="dumbbell" style="width: 18px; height: 18px;"></i>
-                  </div>
-                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Evening Workout</div>
-                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">6:00 PM</div>
-                  </div>
-                </div>
-
-                <!-- Reminder 4 -->
-                <div
-                  style="background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; gap: 1rem; width: 100%;">
-                  <div
-                    style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 157, 92, 0.1); color: var(--accent-diet); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <i data-lucide="fork-knife" style="width: 18px; height: 18px;"></i>
-                  </div>
-                  <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Dinner</div>
-                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--subtext);">8:30 PM</div>
-                  </div>
-                </div>
-
               </div>
             </div>
 
@@ -463,22 +485,34 @@
                 </div>
               </div>
 
-              <!-- Today's Tip -->
-              <div class="glass-panel"
-                style="padding: 1.5rem; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;">
-                <div style="position: relative; z-index: 2; max-width: 80%;">
-                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                    <i data-lucide="lightbulb" style="width: 18px; height: 18px; color: var(--primary);"></i>
-                    <div style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--primary);">Today's Tip
-                    </div>
-                  </div>
-                  <div id="dynamic-tip-text"
-                    style="margin: 0; font-size: 0.9rem; color: var(--ink); font-weight: 500; line-height: 1.5;">
-                    Consistency is key! Even a 15-minute workout is better than no workout.
-                  </div>
+              <!-- Unlocked Badges -->
+              <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <i data-lucide="award" style="width: 18px; height: 18px; color: var(--accent-achievement);"></i>
+                  <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--ink);">Unlocked Badges</h3>
                 </div>
-                <div id="dynamic-tip-icon" style="font-size: 3rem; z-index: 1; transform: translateY(-5px);">
-                  🔥
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                  <!-- Badge 1 -->
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center;">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(16, 185, 129, 0.2);">
+                      <i data-lucide="check-circle" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <span style="font-size: 0.65rem; font-weight: 700; color: var(--ink);">Starter</span>
+                  </div>
+                  <!-- Badge 2 -->
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center;">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(62, 157, 255, 0.1); color: var(--accent-water); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(62, 157, 255, 0.2);">
+                      <i data-lucide="droplet" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <span style="font-size: 0.65rem; font-weight: 700; color: var(--ink);">Hydrated</span>
+                  </div>
+                  <!-- Badge 3 -->
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center;">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(245, 185, 66, 0.1); color: var(--accent-achievement); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(245, 185, 66, 0.2);">
+                      <i data-lucide="flame" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <span style="font-size: 0.65rem; font-weight: 700; color: var(--ink);">On Fire</span>
+                  </div>
                 </div>
               </div>
 
@@ -1163,7 +1197,7 @@
             <div>
               <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Weekly
                 Schedule</div>
-              <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;" id="diet-days-toggle">
+              <div class="diet-days-carousel" id="diet-days-toggle">
                 <button class="diet-day-btn" data-day="1"
                   style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Mon</button>
                 <button class="diet-day-btn" data-day="2"
@@ -1248,7 +1282,7 @@
               </div>
             </div>
           </div>
-          <div
+          <div class="mobile-carousel"
             style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; flex-shrink: 0;">
             <div class="glass-panel"
               style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
@@ -1658,6 +1692,10 @@
     }
   </style>
 
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/components.js"></script>
+  <script src="assets/js/recommendations.js"></script>
+  <script src="assets/js/dashboard-spa.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();

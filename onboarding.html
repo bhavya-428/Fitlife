@@ -676,7 +676,7 @@
       });
 
       // Finish Setup
-      document.getElementById('finish-setup-btn').addEventListener('click', () => {
+      document.getElementById('finish-setup-btn').addEventListener('click', async () => {
         const h = parseFloat(document.getElementById('height').value);
         const w = parseFloat(document.getElementById('weight').value);
         let bmi = '';
@@ -711,6 +711,7 @@
           }
         };
 
+        // Backend sync removed per user request
         localStorage.setItem('fitlife_profile', JSON.stringify(userProfile));
         localStorage.setItem('fitlife_onboarding_completed', 'true');
         window.location.href = 'dashboard.html';

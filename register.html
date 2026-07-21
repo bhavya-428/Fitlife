@@ -89,14 +89,14 @@
 
   <script src="assets/js/main.js"></script>
   <script>
-    document.getElementById('register-form').addEventListener('submit', (e) => {
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       
       const pwd = document.getElementById('password').value;
       const pwdConfirm = document.getElementById('confirm-password').value;
       
       if (pwd !== pwdConfirm) {
-        alert("Passwords do not match!");
+        showToast("Passwords do not match!");
         return;
       }
 
@@ -104,21 +104,17 @@
       const email = document.getElementById('email').value.trim().toLowerCase();
       const phone = document.getElementById('phone').value;
       
-      // Clear any old data so the new user starts fresh from 0
+      // Pure Frontend Mock
+      // Clear old data
       localStorage.removeItem('fitlife_water');
       localStorage.removeItem('fitlife_profile');
       localStorage.removeItem('fitlife_onboarding_completed');
       
-      // Save auth and user state
-      localStorage.setItem('fitlife_auth', 'true');
-      localStorage.setItem('fitlife_user', JSON.stringify({
-        name: name,
-        email: email,
-        phone: phone,
-        password: pwd
-      }));
+      // Save session
+      const mockId = 'user-' + Date.now();
+      localStorage.setItem('fitlife_session', mockId);
+      localStorage.setItem('fitlife_user', JSON.stringify({ name: name, email: email }));
       
-      // Redirect to onboarding instead of dashboard
       window.location.href = 'onboarding.html';
     });
   </script>

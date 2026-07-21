@@ -92,6 +92,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- REMINDERS DYNAMIC UPDATE ---
+  function updateReminders() {
+    const now = new Date();
+    const currentHours = now.getHours();
+    const currentMinutes = now.getMinutes();
+    const currentTimeValue = currentHours * 60 + currentMinutes;
+
+    const reminders = document.querySelectorAll('.reminder-item');
+    reminders.forEach(reminder => {
+      const timeStr = reminder.getAttribute('data-time');
+      if (!timeStr) return;
+      
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      const reminderTimeValue = hours * 60 + minutes;
+
+      if (currentTimeValue >= reminderTimeValue) {
+        reminder.style.opacity = '0.5';
+        const textElement = reminder.querySelector('.reminder-text');
+        if (textElement) {
+          textElement.style.textDecoration = 'line-through';
+        }
+      } else {
+        reminder.style.opacity = '1';
+        const textElement = reminder.querySelector('.reminder-text');
+        if (textElement) {
+          textElement.style.textDecoration = 'none';
+        }
+      }
+    });
+  }
+  
+  updateReminders();
+  setInterval(updateReminders, 60000); // Update every minute
+
   spaLinks.forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
@@ -220,33 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateWaterUI();
 
-  // --- STREAK CHECK-IN ---
-  const checkInBtn = document.getElementById('btn-check-in');
-  const todayDateStr = new Date().toDateString();
-
-  // Restore check-in state on load
-  if (checkInBtn && localStorage.getItem('fitlife_last_checkin') === todayDateStr) {
-    checkInBtn.textContent = ' Checked In';
-    checkInBtn.classList.add('btn-secondary');
-    checkInBtn.classList.remove('btn-outline');
-  }
-
-  if (checkInBtn) {
-    checkInBtn.addEventListener('click', () => {
-      // Prevent multiple check-ins on same day
-      if (localStorage.getItem('fitlife_last_checkin') === todayDateStr) return;
-
-      let s = parseInt(localStorage.getItem('fitlife_streak') || '0');
-      s += 1;
-      localStorage.setItem('fitlife_streak', s);
-      localStorage.setItem('fitlife_last_checkin', todayDateStr);
-
-      checkInBtn.textContent = ' Checked In';
-      checkInBtn.classList.add('btn-secondary');
-      checkInBtn.classList.remove('btn-outline');
-      updateDashboardWidgets();
-    });
-  }
+  // --- STREAK CHECK-IN (Legacy logic removed, unified below) ---
 
   const breakStreakBtn = document.getElementById('btn-break-streak');
   if (breakStreakBtn) {
@@ -286,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const messageText = customMessage || `Hi ${u.name || 'there'}! It's time for your daily workout. You haven't checked in yet today. Keep up your streak! 💪`;
       
       try {
-        const response = await fetch('http://localhost:3001/send-email', {
+        const response = await fetch(`http://${window.location.hostname}:3001/send-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: emailAddress, message: messageText })
@@ -343,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('fitlife_user', JSON.stringify(u));
       
       // Tell backend about the new email for cron jobs
-      fetch('http://localhost:3001/update-email', {
+      fetch(`http://${window.location.hostname}:3001/update-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: val })
@@ -1261,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if(btnChal && localStorage.getItem('fitlife_challenge') === todayChalStr) {
       btnChal.textContent = '🎉 Completed!';
       btnChal.classList.remove('btn-primary');
-      btnChal.classList.add('btn-secondary');
+      btnChal.classList.add('btn-success');
       const badge = document.getElementById('badge-challenge');
       if(badge) badge.style.filter = 'grayscale(0)';
   }
@@ -1271,7 +1279,7 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('fitlife_challenge', todayChalStr);
       btnChal.textContent = '🎉 Completed!';
       btnChal.classList.remove('btn-primary');
-      btnChal.classList.add('btn-secondary');
+      btnChal.classList.add('btn-success');
       const badge = document.getElementById('badge-challenge');
       if(badge) badge.style.filter = 'grayscale(0)';
     });
@@ -1330,6 +1338,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const streakWeekDays = document.getElementById('streak-week-days');
 
   let streakData = JSON.parse(localStorage.getItem('fitlife_streak') || '{"current":0,"longest":0,"history":[false,false,false,false,false,false,false]}');
+  const todayIndex = new Date().getDay();
 
   const updateStreakUI = () => {
     if (currentStreakVal) currentStreakVal.textContent = streakData.current;
@@ -1345,12 +1354,25 @@ document.addEventListener('DOMContentLoaded', () => {
         streakWeekDays.innerHTML += `<div style="width: 24px; height: 24px; border-radius: 50%; background: ${bg}; color: ${color}; font-size: 0.6rem; display:flex; align-items:center; justify-content:center; font-weight: bold; transition: all 0.3s;">${day}</div>`;
       });
     }
+
+    // Update buttons state
+    if (streakData.history[todayIndex]) {
+      if (btnCheckIn) {
+        btnCheckIn.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;"></i> Checked In';
+        btnCheckIn.style.background = 'var(--success)';
+        btnCheckIn.style.pointerEvents = 'none';
+      }
+      if (btnBreakStreak) {
+        btnBreakStreak.disabled = true;
+        btnBreakStreak.style.opacity = '0.5';
+        btnBreakStreak.style.cursor = 'not-allowed';
+        btnBreakStreak.style.pointerEvents = 'none';
+      }
+    }
   };
 
   if (btnCheckIn) {
     btnCheckIn.addEventListener('click', () => {
-      const todayIndex = new Date().getDay();
-      
       if (!streakData.history[todayIndex]) {
         streakData.current += 1;
         if (streakData.current > streakData.longest) streakData.longest = streakData.current;
@@ -1361,21 +1383,18 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('fitlife_streak', JSON.stringify(streakData));
         updateStreakUI();
         if (window.updateDashboardStats) window.updateDashboardStats();
+        if (window.lucide) window.lucide.createIcons();
       }
       
       // Tell backend about the check in
-      fetch('http://localhost:3001/check-in', { method: 'POST' }).catch(console.error);
-      
-      // UI feedback
-      const orig = btnCheckIn.innerHTML;
-      btnCheckIn.innerHTML = 'Checked In!';
-      btnCheckIn.style.background = 'var(--success)';
-      setTimeout(() => { btnCheckIn.innerHTML = orig; btnCheckIn.style.background = 'var(--primary)'; }, 2000);
+      fetch(`http://${window.location.hostname}:3001/check-in`, { method: 'POST' }).catch(console.error);
     });
   }
 
   if (btnBreakStreak) {
     btnBreakStreak.addEventListener('click', () => {
+      if (streakData.history[todayIndex]) return; // Don't allow breaking if already checked in
+
       streakData.current = 0;
       // Reset history for simplicity
       streakData.history = [false,false,false,false,false,false,false];
@@ -1393,13 +1412,17 @@ document.addEventListener('DOMContentLoaded', () => {
       let emailAddress = u.email;
       if (emailAddress) {
         const message = `Hi ${u.name || 'there'}! Oh no, you missed a day and your streak is broken! Let's get back on track! 💪`;
-        fetch('http://localhost:3001/send-email', {
+        fetch(`http://${window.location.hostname}:3001/send-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: emailAddress, message: message })
         }).catch(console.error);
       } else {
-        alert("Please set your email address in your profile to receive alerts.");
+        if(typeof showToast === 'function') {
+           showToast("Please set your email address in your profile to receive alerts.");
+        } else {
+           alert("Please set your email address in your profile to receive alerts.");
+        }
       }
     });
   }
