@@ -1154,38 +1154,33 @@
         </div>
 
         <!-- ==================== TAB: DIET PLANS ==================== -->
-        <div id="tab-diet" class="spa-tab" style="display:none; padding-bottom: 2rem;">
+        <div id="tab-diet" class="spa-tab" style="display:none;">
           <button class="btn btn-outline back-to-dash"
-            style="margin-bottom: 1.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;"><i data-lucide="arrow-left"
+            style="margin-bottom: 2rem; font-size: 0.875rem;"><i data-lucide="arrow-left"
               style="width:16px; height:16px;"></i> Back to Dashboard</button>
 
-          <div style="margin-bottom: 2rem;">
+          <div style="margin-bottom: 1rem;">
             <h2 style="color: var(--ink); font-weight: 800; margin-bottom: 0.25rem;">Custom Diet Plan</h2>
             <p class="text-muted" style="margin: 0;">Choose the approach that fits your lifestyle.</p>
           </div>
 
           <!-- Action Cards -->
-          <div style="margin-bottom: 2.5rem;">
+          <div style="margin-bottom: 1.5rem;">
             <div onclick="document.getElementById('ingredients-modal').style.display='flex'"
               style="background: #f8f7ff; border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02);"
               onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(99,102,241,0.1)'"
               onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.02)'">
               <i data-lucide="shopping-basket" style="width: 32px; height: 32px; color: var(--primary);"></i>
-              <div>
+              <div style="">
                 <h4 style="margin: 0 0 0.25rem 0; font-weight: 700; color: black;">Need Ingredients?</h4>
                 <p class="text-muted" style="margin: 0; font-size: 0.875rem;">Get your weekly list of ingredients.</p>
               </div>
             </div>
           </div>
-
-          <!-- Filters -->
-          <div style="display: flex; gap: 3rem; margin-bottom: 2.5rem; flex-wrap: wrap;">
+          <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
             <div>
-              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Diet Type
-              </div>
-              <div
-                style="display: inline-flex; border: 1px solid var(--primary); border-radius: 12px; overflow: hidden;"
-                id="diet-type-toggle">
+              <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Diet Type</div>
+              <div style="display: inline-flex; border: 1px solid var(--primary); border-radius: 12px; overflow: hidden;" id="diet-type-toggle">
                 <button class="diet-type-btn active" data-type="normal"
                   style="padding: 0.5rem 1.25rem; border: none; background: var(--primary); color: white; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i
                     data-lucide="home" style="width:16px; height:16px;"></i> Normal Diet</button>
@@ -1195,27 +1190,20 @@
               </div>
             </div>
 
-            <div>
+            <div style="width: 100%;">
               <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Weekly
                 Schedule</div>
-              <div class="diet-days-carousel" id="diet-days-toggle">
-                <button class="diet-day-btn" data-day="1"
-                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Mon</button>
-                <button class="diet-day-btn" data-day="2"
-                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Tue</button>
-                <button class="diet-day-btn" data-day="3"
-                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Wed</button>
-                <button class="diet-day-btn" data-day="4"
-                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Thu</button>
-                <button class="diet-day-btn" data-day="5"
-                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Fri</button>
-                <button class="diet-day-btn" data-day="6"
-                  style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Sat</button>
-                <button class="diet-day-btn" data-day="0"
-                  style="padding: 0.5rem 1.25rem; border: none; background: #ecfccb; color: #4d7c0f; border-radius: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.25rem;">Sun
-                  😍</button>
+              <div class="diet-days-carousel" id="diet-days-toggle" style="padding-top: 5px;">
+                <button class="diet-day-btn" data-day="1">Mon</button>
+                <button class="diet-day-btn" data-day="2">Tue</button>
+                <button class="diet-day-btn" data-day="3">Wed</button>
+                <button class="diet-day-btn" data-day="4">Thu</button>
+                <button class="diet-day-btn" data-day="5">Fri</button>
+                <button class="diet-day-btn" data-day="6">Sat</button>
+                <button class="diet-day-btn" data-day="0">Sun 🥗</button>
               </div>
             </div>
+          </div>
           </div>
 
           <!-- Dynamic Content -->
@@ -1535,17 +1523,6 @@
 
   <script src="assets/js/dashboard-spa.js?v=4"></script>
 
-  <!-- WhatsApp Mock Modal -->
-
-  <div id="whatsapp-modal"
-    style="display:none; position:fixed; top:20px; right:20px; background:#25D366; color:white; padding:1rem 1.5rem; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:9999; animation: slideIn 0.3s ease-out;">
-    <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
-      <i data-lucide="message-circle" style="width:24px; height:24px; color:white;"></i>
-      <h4 style="margin:0; font-size:1rem; color:white;">WhatsApp Notification Sent</h4>
-    </div>
-    <p style="margin:0; font-size:0.875rem; line-height:1.4;">"Hey User! We noticed you missed your FitLife check-in
-      today. Don't let your streak die, get back on track tomorrow! 💪"</p>
-  </div>
 
   <!-- Ingredients Modal -->
 
@@ -1600,7 +1577,7 @@
         <ul
           style="list-style-type:none; padding:0; margin-bottom:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; color:var(--ink);">
           <li><span style="color:#f59e0b;">❤️</span> Whole Wheat Bread & Wraps</li>
-          <li><span style="color:#f59e0b;">â€¢</span> Corn Tortillas</li>
+          <li><span style="color:#f59e0b;">❤️</span> Corn Tortillas</li>
           <li><span style="color:#f59e0b;">❤️</span> Whole Wheat Flour (Atta)</li>
           <li><span style="color:#f59e0b;">❤️</span> Quinoa & Brown/White Rice</li>
           <li><span style="color:#f59e0b;">❤️</span> Rolled Oats & Poha</li>

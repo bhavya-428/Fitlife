@@ -31,7 +31,7 @@
             </div>
           </div>
           <!-- Filters -->
-          <div style="display: flex; gap: 3rem; margin-bottom: 2.5rem; flex-wrap: wrap;">
+          <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
             <div>
               <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Diet Type</div>
               <div style="display: inline-flex; border: 1px solid var(--primary); border-radius: 12px; overflow: hidden;" id="diet-type-toggle">
@@ -39,16 +39,16 @@
                 <button class="diet-type-btn" data-type="home" style="padding: 0.5rem 1.25rem; border: none; background: var(--surface); color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s;"><i data-lucide="home" style="width:16px; height:16px;"></i> Home Ingredients</button>
               </div>
             </div>
-            <div>
+            <div style="width: 100%;">
               <div style="font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; font-size: 0.9rem;">Weekly Schedule</div>
-              <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;" id="diet-days-toggle">
-                <button class="diet-day-btn" data-day="1" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Mon</button>
-                <button class="diet-day-btn" data-day="2" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Tue</button>
-                <button class="diet-day-btn" data-day="3" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Wed</button>
-                <button class="diet-day-btn" data-day="4" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Thu</button>
-                <button class="diet-day-btn" data-day="5" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Fri</button>
-                <button class="diet-day-btn" data-day="6" style="padding: 0.5rem 1.25rem; border: 1px solid var(--border); background: var(--surface); border-radius: 24px; font-weight: 600; cursor: pointer; color: var(--ink);">Sat</button>
-                <button class="diet-day-btn" data-day="0" style="padding: 0.5rem 1.25rem; border: none; background: #ecfccb; color: #4d7c0f; border-radius: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.25rem;">Sun 🥗</button>
+              <div class="diet-days-carousel" id="diet-days-toggle">
+                <button class="diet-day-btn" data-day="1">Mon</button>
+                <button class="diet-day-btn" data-day="2">Tue</button>
+                <button class="diet-day-btn" data-day="3">Wed</button>
+                <button class="diet-day-btn" data-day="4">Thu</button>
+                <button class="diet-day-btn" data-day="5">Fri</button>
+                <button class="diet-day-btn" data-day="6">Sat</button>
+                <button class="diet-day-btn" data-day="0">Sun 🥗</button>
               </div>
             </div>
           </div>

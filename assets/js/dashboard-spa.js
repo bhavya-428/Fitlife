@@ -598,40 +598,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const dayBtns = document.querySelectorAll('.diet-day-btn');
     dayBtns.forEach(btn => {
       btn.addEventListener('click', (e) => {
-        dayBtns.forEach(b => {
-          b.classList.remove('active');
-          if(b.dataset.day === "0") {
-             b.style.background = '#ecfccb';
-             b.style.color = '#4d7c0f';
-          } else {
-             b.style.background = 'var(--surface)';
-             b.style.color = 'var(--ink)';
-          }
-        });
+        dayBtns.forEach(b => b.classList.remove('active'));
         const target = e.currentTarget;
         target.classList.add('active');
-        if(target.dataset.day === "0") {
-            target.style.background = '#84cc16'; // Darker green when active
-            target.style.color = 'white';
-        } else {
-            target.style.background = 'var(--primary)';
-            target.style.color = 'white';
-        }
+        
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
         currentDay = parseInt(target.dataset.day);
         renderDietPlan();
       });
     });
 
+    dayBtns.forEach(b => b.classList.remove('active'));
     const todayBtn = document.querySelector(`.diet-day-btn[data-day="${currentDay}"]`);
     if(todayBtn) {
        todayBtn.classList.add('active');
-       if(currentDay === 0) {
-           todayBtn.style.background = '#84cc16';
-           todayBtn.style.color = 'white';
-       } else {
-           todayBtn.style.background = 'var(--primary)';
-           todayBtn.style.color = 'white';
-       }
+       // Scroll to today's button on initial load
+       setTimeout(() => {
+           todayBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+       }, 50);
     }
 
     let d1, d2, d3, h1, h2, h3, sunNormal, sunHome;

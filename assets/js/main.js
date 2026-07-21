@@ -14,8 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Dashboard Sidebar Mobile Toggle is handled in dashboard-spa.js
 
-  // Theme Toggle (Light/Dark Mode)
-  const themeToggle = document.getElementById('theme-toggle');
+  // Theme Toggle (Light/Dark Mode) via Event Delegation
   const body = document.body;
   const currentTheme = localStorage.getItem('theme');
 
@@ -23,17 +22,60 @@ document.addEventListener('DOMContentLoaded', () => {
     body.setAttribute('data-theme', currentTheme);
   }
 
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      if (body.getAttribute('data-theme') === 'dark') {
+  document.addEventListener('click', (e) => {
+    const themeBtn = e.target.closest('#theme-toggle, .theme-toggle');
+    if (themeBtn) {
+      const isDark = body.getAttribute('data-theme') === 'dark';
+      
+      if (isDark) {
         body.removeAttribute('data-theme');
         localStorage.setItem('theme', 'light');
+        if (themeBtn.querySelector('svg, i')) {
+          themeBtn.innerHTML = '<i data-lucide="moon" style="width: 16px; height: 16px;"></i>';
+          if (window.lucide) window.lucide.createIcons();
+        }
       } else {
         body.setAttribute('data-theme', 'dark');
         localStorage.setItem('theme', 'dark');
+        if (themeBtn.querySelector('svg, i')) {
+          themeBtn.innerHTML = '<i data-lucide="sun" style="width: 16px; height: 16px;"></i>';
+          if (window.lucide) window.lucide.createIcons();
+        }
       }
+    }
+  });
+
+  // Drag to scroll for carousels
+  const sliders = document.querySelectorAll('.filter-tabs, .diet-days-carousel');
+  sliders.forEach(slider => {
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
+    slider.style.cursor = 'grab';
+
+    slider.addEventListener('mousedown', (e) => {
+      isDown = true;
+      slider.style.cursor = 'grabbing';
+      startX = e.pageX - slider.offsetLeft;
+      scrollLeft = slider.scrollLeft;
     });
-  }
+    slider.addEventListener('mouseleave', () => {
+      isDown = false;
+      slider.style.cursor = 'grab';
+    });
+    slider.addEventListener('mouseup', () => {
+      isDown = false;
+      slider.style.cursor = 'grab';
+    });
+    slider.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - slider.offsetLeft;
+      const walk = (x - startX) * 2;
+      slider.scrollLeft = scrollLeft - walk;
+    });
+  });
 
   // Initialize AOS if available
   if (typeof AOS !== 'undefined') {
