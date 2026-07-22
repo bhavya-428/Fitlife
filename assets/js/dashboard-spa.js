@@ -539,7 +539,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- DASHBOARD DYNAMIC DATA ---
     const getDietCaloriesData = () => {
       const today = new Date().getDay();
-      const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
       const mealsList = today === 0 ? ['Breakfast', 'Lunch', 'Dinner'] : ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
       
       const mealCalories = { Breakfast: 450, Lunch: 650, Snacks: 350, Dinner: 650 };
@@ -547,14 +546,32 @@ document.addEventListener('DOMContentLoaded', () => {
       let target = 0;
       
       const completedMealsMap = JSON.parse(localStorage.getItem('fitlife_completed_meals') || '{}');
+      const dietTypes = ['normal', 'home', 'home_ingredients', 'custom'];
 
       mealsList.forEach(m => {
         const cals = mealCalories[m] || 500;
         target += cals;
 
-        const isDone1 = localStorage.getItem(`fitlife_diet_${dietType}_${today}_${m}`) === 'true';
-        const isDone2 = !!completedMealsMap[`${dietType}_${today}_${m}`];
-        if (isDone1 || isDone2) {
+        let isCompleted = false;
+
+        // Check across all possible diet types
+        dietTypes.forEach(dt => {
+          if (
+            localStorage.getItem(`fitlife_diet_${dt}_${today}_${m}`) === 'true' ||
+            !!completedMealsMap[`${dt}_${today}_${m}`]
+          ) {
+            isCompleted = true;
+          }
+        });
+
+        // Also check any completed key in map matching today & meal
+        for (const k in completedMealsMap) {
+          if (k.includes(`_${today}_${m}`) && completedMealsMap[k]) {
+            isCompleted = true;
+          }
+        }
+
+        if (isCompleted) {
           consumed += cals;
         }
       });
@@ -645,10 +662,23 @@ document.addEventListener('DOMContentLoaded', () => {
       let totalMeals = mealsList.length;
       let completedMealsCount = 0;
 
+      const dietTypes = ['normal', 'home', 'home_ingredients', 'custom'];
       mealsList.forEach(m => {
-        const isDone1 = localStorage.getItem(`fitlife_diet_${dietType}_${today}_${m}`) === 'true';
-        const isDone2 = !!completedMealsMap[`${dietType}_${today}_${m}`];
-        if (isDone1 || isDone2) completedMealsCount++;
+        let isDone = false;
+        dietTypes.forEach(dt => {
+          if (
+            localStorage.getItem(`fitlife_diet_${dt}_${today}_${m}`) === 'true' ||
+            !!completedMealsMap[`${dt}_${today}_${m}`]
+          ) {
+            isDone = true;
+          }
+        });
+        for (const k in completedMealsMap) {
+          if (k.includes(`_${today}_${m}`) && completedMealsMap[k]) {
+            isDone = true;
+          }
+        }
+        if (isDone) completedMealsCount++;
       });
 
       const dietProgressPct = Math.min(100, Math.round((completedMealsCount / totalMeals) * 100));
