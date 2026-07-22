@@ -276,6 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const dictKey = `${type}_${day}_${mealType}`;
     if (checkbox.checked) {
       completedMap[dictKey] = true;
+      checkbox.disabled = true;
+      checkbox.style.cursor = 'not-allowed';
     } else {
       delete completedMap[dictKey];
     }

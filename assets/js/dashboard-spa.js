@@ -536,25 +536,44 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     }
 
-    // --- DASHBOARD DYNAMIC DATA ---
     const getDietCaloriesData = () => {
       const today = new Date().getDay();
+      const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
+      const completedMealsMap = JSON.parse(localStorage.getItem('fitlife_completed_meals') || '{}');
+
+      // Get active plan for today
+      let activePlan;
+      if (today === 1 || today === 4) activePlan = dietType === 'normal' ? d1 : h1;
+      else if (today === 2 || today === 5) activePlan = dietType === 'normal' ? d2 : h2;
+      else if (today === 3 || today === 6) activePlan = dietType === 'normal' ? d3 : h3;
+      else if (today === 0) activePlan = dietType === 'normal' ? sunNormal : sunHome;
+
+      if (activePlan && typeof applyDietPreference === 'function') {
+        activePlan = applyDietPreference(activePlan, profile.diet);
+      }
+
+      const mealKeyLetter = {
+        'Breakfast': 'b',
+        'Lunch': 'l',
+        'Snacks': 's',
+        'Dinner': 'd'
+      };
+
       const mealsList = today === 0 ? ['Breakfast', 'Lunch', 'Dinner'] : ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
-      
-      const mealCalories = { Breakfast: 450, Lunch: 650, Snacks: 350, Dinner: 650 };
+
       let consumed = 0;
       let target = 0;
-      
-      const completedMealsMap = JSON.parse(localStorage.getItem('fitlife_completed_meals') || '{}');
-      const dietTypes = ['normal', 'home', 'home_ingredients', 'custom'];
 
       mealsList.forEach(m => {
-        const cals = mealCalories[m] || 500;
-        target += cals;
+        const letter = mealKeyLetter[m];
+        const mealObj = activePlan ? activePlan[letter] : null;
+        const mealCals = mealObj && mealObj.cals ? mealObj.cals : (m === 'Breakfast' ? 400 : m === 'Lunch' ? 450 : m === 'Snacks' ? 250 : 480);
+
+        target += mealCals;
 
         let isCompleted = false;
+        const dietTypes = ['normal', 'home', 'home_ingredients', 'custom'];
 
-        // Check across all possible diet types
         dietTypes.forEach(dt => {
           if (
             localStorage.getItem(`fitlife_diet_${dt}_${today}_${m}`) === 'true' ||
@@ -564,7 +583,6 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
 
-        // Also check any completed key in map matching today & meal
         for (const k in completedMealsMap) {
           if (k.includes(`_${today}_${m}`) && completedMealsMap[k]) {
             isCompleted = true;
@@ -572,11 +590,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (isCompleted) {
-          consumed += cals;
+          consumed += mealCals;
         }
       });
 
-      return { consumed, target: target || 2100 };
+      return { consumed, target: target || 1580 };
     };
 
     const getWorkoutMinutesData = () => {
@@ -767,6 +785,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (checkboxEl.checked) {
       completed[mealKey] = true;
+      checkboxEl.disabled = true;
+      checkboxEl.style.cursor = 'not-allowed';
     } else {
       delete completed[mealKey];
     }
@@ -853,7 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; align-items: center;">
                     <div style="color: #ea580c; background: var(--surface);7ed; padding: 0.25rem 0.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame" style="width:12px; height:12px;"></i> ${mealData.cals} kcal</div>
                     <div style="color: #16a34a; background: #f0fdf4; padding: 0.25rem 0.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="dumbbell" style="width:12px; height:12px;"></i> ${mealData.pro}g</div>
-                    <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="window.toggleMealComplete('${currentDietType}', ${currentDay}, '${mealType}', this)" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); margin-left: 0.5rem;" title="Mark Eaten" />
+                    <input type="checkbox" ${isCompleted ? 'checked disabled' : ''} onchange="window.toggleMealComplete('${currentDietType}', ${currentDay}, '${mealType}', this)" style="width: 18px; height: 18px; ${isCompleted ? 'cursor: not-allowed;' : 'cursor: pointer;'} accent-color: var(--primary); margin-left: 0.5rem;" title="${isCompleted ? 'Completed ✓' : 'Mark Eaten'}" />
                  </div>
               </div>
               
@@ -903,7 +923,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; align-items: center;">
                     <div style="color: #ea580c; background: var(--surface);7ed; padding: 0.25rem 0.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame" style="width:12px; height:12px;"></i> ${mealData.cals} kcal</div>
                     <div style="color: #16a34a; background: #f0fdf4; padding: 0.25rem 0.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="dumbbell" style="width:12px; height:12px;"></i> ${mealData.pro}g</div>
-                    <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="window.toggleMealComplete('${currentDietType}', ${currentDay}, '${mealType}', this)" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); margin-left: 0.5rem;" title="Mark Eaten" />
+                    <input type="checkbox" ${isCompleted ? 'checked disabled' : ''} onchange="window.toggleMealComplete('${currentDietType}', ${currentDay}, '${mealType}', this)" style="width: 18px; height: 18px; ${isCompleted ? 'cursor: not-allowed;' : 'cursor: pointer;'} accent-color: var(--primary); margin-left: 0.5rem;" title="${isCompleted ? 'Completed ✓' : 'Mark Eaten'}" />
                  </div>
               </div>
               
