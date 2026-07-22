@@ -338,6 +338,445 @@
             <button class="btn btn-primary next-btn">Next</button>
           </div>
         </div>
+
+        <!-- Step 8: Diet Preference -->
+        <div class="step-content" id="step-8">
+          <div class="text-center" style="margin-bottom: 1.5rem;">
+            <h3>Diet Preference</h3>
+            <p class="text-muted">What do you usually eat?</p>
+          </div>
+          <div class="selectable-grid">
+            <div class="selectable-card single-select" data-group="diet" data-value="Vegetarian">🥗 Vegetarian</div>
+            <div class="selectable-card single-select" data-group="diet" data-value="Non-Vegetarian">🍗 Non-Veg</div>
+            <div class="selectable-card single-select" data-group="diet" data-value="Vegan">🌱 Vegan</div>
+            <div class="selectable-card single-select" data-group="diet" data-value="No Preference">🍽️ No Preference</div>
+          </div>
+          <input type="hidden" id="diet" required>
+          <div class="button-group">
+            <button class="btn btn-outline prev-btn">Back</button>
+            <button class="btn btn-primary next-btn">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 9: Daily Goals -->
+        <div class="step-content" id="step-9">
+          <div class="text-center" style="margin-bottom: 1.5rem;">
+            <h3>Daily Goals</h3>
+            <p class="text-muted">Set your targets</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="water-goal">Daily Water Goal (Glasses)</label>
+            <input type="number" id="water-goal" class="form-control" value="8" min="1" max="20">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="workout-goal">Daily Workout Goal (Minutes)</label>
+            <select id="workout-goal" class="form-control">
+              <option value="20">20 minutes</option>
+              <option value="30" selected>30 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="step-goal">Daily Step Goal</label>
+            <input type="number" id="step-goal" class="form-control" value="10000" min="1000" step="500">
+          </div>
+          <div class="button-group">
+            <button class="btn btn-outline prev-btn">Back</button>
+            <button class="btn btn-primary next-btn">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 10: Notification Settings -->
+        <div class="step-content" id="step-10">
+          <div class="text-center" style="margin-bottom: 1.5rem;">
+            <h3>Notification Settings</h3>
+            <p class="text-muted">Stay on track with reminders</p>
+          </div>
+          
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>Workout Reminder</strong>
+                <div class="text-muted" style="font-size:0.875rem;">Daily push to exercise</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-workout" checked><span class="slider"></span></label>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>Water Reminder</strong>
+                <div class="text-muted" style="font-size:0.875rem;">Drink water regularly</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-water" checked><span class="slider"></span></label>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>Daily Challenge Reminder</strong>
+                <div class="text-muted" style="font-size:0.875rem;">Don't miss the challenge</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-challenge" checked><span class="slider"></span></label>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>Streak Reminder</strong>
+                <div class="text-muted" style="font-size:0.875rem;">Keep your streak alive</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-streak" checked><span class="slider"></span></label>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>Browser Notifications</strong>
+                <div class="text-muted" style="font-size:0.875rem;">Enable desktop alerts</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-browser"><span class="slider"></span></label>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>WhatsApp Reminder</strong>
+                <div class="text-muted" style="font-size:0.875rem;">(Optional) Alerts on phone</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="notif-whatsapp"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button class="btn btn-outline prev-btn">Back</button>
+            <button class="btn btn-primary next-btn">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 11: Profile Summary -->
+        <div class="step-content" id="step-11">
+          <div class="text-center" style="margin-bottom: 1.5rem;">
+            <h3>Profile Summary</h3>
+            <p class="text-muted">Review your information</p>
+          </div>
+          
+          <div style="background: var(--bg-color); padding: 1rem; border-radius: var(--border-radius-sm);">
+            <div class="summary-item"><strong>Name:</strong> <span id="sum-name"></span></div>
+            <div class="summary-item"><strong>Age:</strong> <span id="sum-age"></span></div>
+            <div class="summary-item"><strong>Height:</strong> <span id="sum-height"></span></div>
+            <div class="summary-item"><strong>Weight:</strong> <span id="sum-weight"></span></div>
+            <div class="summary-item"><strong>BMI:</strong> <span id="sum-bmi" style="color:var(--primary); font-weight:bold;"></span></div>
+            <div class="summary-item"><strong>Fitness Goal:</strong> <span id="sum-goal"></span></div>
+            <div class="summary-item"><strong>Activity Level:</strong> <span id="sum-activity"></span></div>
+            <div class="summary-item"><strong>Workout Preference:</strong> <span id="sum-workout"></span></div>
+            <div class="summary-item"><strong>Diet Preference:</strong> <span id="sum-diet"></span></div>
+            <div class="summary-item"><strong>Daily Goals:</strong> <span id="sum-daily"></span></div>
+          </div>
+
+          <div class="button-group">
+            <button class="btn btn-outline prev-btn">Back</button>
+            <button class="btn btn-primary" id="finish-setup-btn">Finish Setup</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let currentStep = 2; // Started at 2 (Welcome) as Step 1 was registration
+      const totalSteps = 11;
+      
+      const steps = document.querySelectorAll('.step-content');
+      const progressBar = document.getElementById('progress-bar');
+      const stepIndicator = document.getElementById('step-indicator');
+      
+      const dobInput = document.getElementById('dob');
+      function adjustDobInput() {
+        if (window.innerWidth <= 768) {
+          dobInput.type = 'text';
+          dobInput.placeholder = 'YYYY-MM-DD';
+        } else {
+          dobInput.type = 'date';
+        }
+      }
+      adjustDobInput();
+      window.addEventListener('resize', adjustDobInput);
+
+      
+      function updateUI() {
+        // Calculate progress starting from step 2
+        const progress = ((currentStep - 2) / (totalSteps - 2)) * 100;
+        progressBar.style.width = `${progress}%`;
+        
+        if (currentStep === 2) {
+          stepIndicator.style.display = 'none';
+          document.getElementById('progress-container').style.display = 'none';
+        } else {
+          stepIndicator.style.display = 'block';
+          document.getElementById('progress-container').style.display = 'block';
+          stepIndicator.textContent = `Step ${currentStep} of ${totalSteps}`;
+        }
+        
+        steps.forEach((step, index) => {
+          const stepNum = index + 2;
+          if (stepNum === currentStep) {
+            step.classList.add('active');
+            step.classList.remove('exit-left');
+          } else if (stepNum < currentStep) {
+            step.classList.remove('active');
+            step.classList.add('exit-left');
+          } else {
+            step.classList.remove('active');
+            step.classList.remove('exit-left');
+          }
+        });
+        
+        if (currentStep === 4) {
+           const h = parseFloat(document.getElementById('height').value);
+           const w = parseFloat(document.getElementById('weight').value);
+           if(h && w) {
+             const bmi = (w / ((h/100)*(h/100))).toFixed(1);
+             document.getElementById('bmi-display').textContent = bmi;
+             document.getElementById('bmi-result-box').style.display = 'block';
+           }
+        }
+        
+        if (currentStep === 11) populateSummary();
+      }
+      
+      // Inputs for BMI dynamic update
+      document.getElementById('height').addEventListener('input', updateBMI);
+
+      // Height Sync Logic
+      const heightFt = document.getElementById('height-ft');
+      const heightIn = document.getElementById('height-in');
+      const heightCm = document.getElementById('height');
+
+      function syncHeightToCm() {
+        if (heightFt.value) {
+          const ft = parseInt(heightFt.value);
+          const inches = parseInt(heightIn.value || 0);
+          const totalInches = (ft * 12) + inches;
+          const cm = (totalInches * 2.54).toFixed(1);
+          heightCm.value = cm;
+          updateBMI();
+        }
+      }
+
+      function syncHeightToFtIn() {
+        if (heightCm.value) {
+          const cm = parseFloat(heightCm.value);
+          const totalInches = cm / 2.54;
+          let ft = Math.floor(totalInches / 12);
+          let inches = Math.round(totalInches % 12);
+          
+          if (inches === 12) {
+            ft += 1;
+            inches = 0;
+          }
+
+          if (ft >= 3 && ft <= 7) {
+            heightFt.value = ft;
+            heightIn.value = inches;
+          } else {
+            heightFt.value = "";
+            heightIn.value = "";
+          }
+          updateBMI();
+        }
+      }
+
+      heightFt.addEventListener('change', syncHeightToCm);
+      heightIn.addEventListener('change', syncHeightToCm);
+      heightCm.addEventListener('input', syncHeightToFtIn);
+      document.getElementById('weight').addEventListener('input', updateBMI);
+      function updateBMI() {
+         const h = parseFloat(document.getElementById('height').value);
+         const w = parseFloat(document.getElementById('weight').value);
+         if(h && w) {
+           const bmi = (w / ((h/100)*(h/100))).toFixed(1);
+           document.getElementById('bmi-display').textContent = bmi;
+           document.getElementById('bmi-result-box').style.display = 'block';
+         } else {
+           document.getElementById('bmi-result-box').style.display = 'none';
+         }
+      }
+
+      function populateSummary() {
+        const user = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
+        document.getElementById('sum-name').textContent = user.name || 'User';
+        document.getElementById('sum-age').textContent = document.getElementById('age').value;
+        document.getElementById('sum-height').textContent = document.getElementById('height').value + ' cm';
+        document.getElementById('sum-weight').textContent = document.getElementById('weight').value + ' kg';
+        
+        const h = parseFloat(document.getElementById('height').value);
+        const w = parseFloat(document.getElementById('weight').value);
+        let bmi = '';
+        if(h && w) bmi = (w / ((h/100)*(h/100))).toFixed(1);
+        document.getElementById('sum-bmi').textContent = bmi;
+        
+        document.getElementById('sum-goal').textContent = document.getElementById('goal').value;
+        document.getElementById('sum-activity').textContent = document.getElementById('activity').value;
+        
+        const prefs = [];
+        document.querySelectorAll('.selectable-card.multi-select.selected').forEach(el => prefs.push(el.dataset.value));
+        document.getElementById('sum-workout').textContent = prefs.join(', ');
+        
+        document.getElementById('sum-diet').textContent = document.getElementById('diet').value;
+        
+        document.getElementById('sum-daily').textContent = `${document.getElementById('water-goal').value} glasses, ${document.getElementById('workout-goal').value} min, ${document.getElementById('step-goal').value} steps`;
+      }
+
+      function validateCurrentStep() {
+        if (currentStep === 3) {
+          if (!document.getElementById('age').value || !document.getElementById('gender').value || !document.getElementById('dob').value) {
+            showToast('Please fill out all fields.'); return false;
+          }
+        }
+        if (currentStep === 4) {
+          if (!document.getElementById('height').value || !document.getElementById('weight').value) {
+            showToast('Please enter height and weight.'); return false;
+          }
+        }
+        if (currentStep === 5 && !document.getElementById('goal').value) {
+          showToast('Please select a goal.'); return false;
+        }
+        if (currentStep === 6 && !document.getElementById('activity').value) {
+          showToast('Please select your activity level.'); return false;
+        }
+        if (currentStep === 7) {
+          const prefs = document.querySelectorAll('.selectable-card.multi-select.selected');
+          if (prefs.length === 0) { showToast('Please select at least one workout preference.'); return false; }
+        }
+        if (currentStep === 8 && !document.getElementById('diet').value) {
+          showToast('Please select a diet preference.'); return false;
+        }
+        return true;
+      }
+
+      // Next / Back Logic
+      document.querySelectorAll('.next-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (validateCurrentStep() && currentStep < totalSteps) {
+            currentStep++;
+            updateUI();
+          }
+        });
+      });
+
+      document.querySelectorAll('.prev-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (currentStep > 2) {
+            currentStep--;
+            updateUI();
+          }
+        });
+      });
+
+      // Selectable Cards logic
+      document.querySelectorAll('.single-select').forEach(card => {
+        card.addEventListener('click', function() {
+          const group = this.dataset.group;
+          document.querySelectorAll(`.single-select[data-group="${group}"]`).forEach(c => c.classList.remove('selected'));
+          this.classList.add('selected');
+          document.getElementById(group).value = this.dataset.value;
+        });
+      });
+
+      document.querySelectorAll('.multi-select').forEach(card => {
+        card.addEventListener('click', function() {
+          this.classList.toggle('selected');
+        });
+      });
+
+      // Finish Setup
+      document.getElementById('finish-setup-btn').addEventListener('click', async () => {
+        const h = parseFloat(document.getElementById('height').value);
+        const w = parseFloat(document.getElementById('weight').value);
+        let bmi = '';
+        if(h && w) bmi = (w / ((h/100)*(h/100))).toFixed(1);
+
+        const prefs = [];
+        document.querySelectorAll('.selectable-card.multi-select.selected').forEach(el => prefs.push(el.dataset.value));
+
+        const userProfile = {
+          age: document.getElementById('age').value,
+          gender: document.getElementById('gender').value,
+          dob: document.getElementById('dob').value,
+          height: h,
+          weight: w,
+          bmi: bmi,
+          goal: document.getElementById('goal').value,
+          activity: document.getElementById('activity').value,
+          workoutPreferences: prefs,
+          diet: document.getElementById('diet').value,
+          dailyGoals: {
+            water: document.getElementById('water-goal').value,
+            workout: document.getElementById('workout-goal').value,
+            steps: document.getElementById('step-goal').value
+          },
+          notifications: {
+            workout: document.getElementById('notif-workout').checked,
+            water: document.getElementById('notif-water').checked,
+            challenge: document.getElementById('notif-challenge').checked,
+            streak: document.getElementById('notif-streak').checked,
+            browser: document.getElementById('notif-browser').checked,
+            whatsapp: document.getElementById('notif-whatsapp').checked
+          }
+        };
+
+        // Backend sync removed per user request
+        localStorage.setItem('fitlife_profile', JSON.stringify(userProfile));
+        localStorage.setItem('fitlife_onboarding_completed', 'true');
+        window.location.href = 'dashboard.html';
+      });
+
+      // --- PREFILL EXISTING DATA ---
+      const existingProfile = JSON.parse(localStorage.getItem('fitlife_profile') || 'null');
+      if (existingProfile) {
+        if(existingProfile.age) document.getElementById('age').value = existingProfile.age;
+        if(existingProfile.gender) document.getElementById('gender').value = existingProfile.gender;
+        if(existingProfile.dob) document.getElementById('dob').value = existingProfile.dob;
+        if(existingProfile.height) {
+          document.getElementById('height').value = existingProfile.height;
+          syncHeightToFtIn(); // Convert to ft/in
+        }
+        if(existingProfile.weight) document.getElementById('weight').value = existingProfile.weight;
+        
+        if(existingProfile.goal) {
+          document.getElementById('goal').value = existingProfile.goal;
+          document.querySelectorAll('.single-select[data-group="goal"]').forEach(c => {
+            if(c.dataset.value === existingProfile.goal) c.classList.add('selected');
+          });
+        }
+        
+        if(existingProfile.activity) {
+          document.getElementById('activity').value = existingProfile.activity;
+          document.querySelectorAll('.single-select[data-group="activity"]').forEach(c => {
+            if(c.dataset.value === existingProfile.activity) c.classList.add('selected');
+          });
+        }
+        
+        if(existingProfile.workoutPreferences) {
+          existingProfile.workoutPreferences.forEach(pref => {
+            document.querySelectorAll('.selectable-card.multi-select').forEach(c => {
+              if (c.dataset.value === pref) c.classList.add('selected');
+            });
+          });
+        }
+        
+        if(existingProfile.diet) {
+          document.getElementById('diet').value = existingProfile.diet;
+          document.querySelectorAll('.single-select[data-group="diet"]').forEach(c => {
+            if(c.dataset.value === existingProfile.diet) c.classList.add('selected');
+          });
+        }
+        
+        if(existingProfile.dailyGoals) {
+          if(existingProfile.dailyGoals.water) document.getElementById('water-goal').value = existingProfile.dailyGoals.water;
+          if(existingProfile.dailyGoals.workout) document.getElementById('workout-goal').value = existingProfile.dailyGoals.workout;
+          if(existingProfile.dailyGoals.steps) document.getElementById('step-goal').value = existingProfile.dailyGoals.steps;
+        }
         
         if(existingProfile.notifications) {
           if(existingProfile.notifications.workout !== undefined) document.getElementById('notif-workout').checked = existingProfile.notifications.workout;
