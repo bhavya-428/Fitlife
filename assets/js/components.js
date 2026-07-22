@@ -32,11 +32,11 @@ class AppSidebar extends HTMLElement {
         </div>
         
         <nav class="sidebar-nav">
-          <a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+          <a href="dashboard.html" class="spa-link" data-target="tab-dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</a>
           <a href="workout-plans.html"><i data-lucide="dumbbell"></i> Workout Plans</a>
-          <a href="diet-plans.html" class="active"><i data-lucide="utensils"></i> Diet Plans</a>
+          <a href="diet-plans.html" class="spa-link" data-target="tab-diet"><i data-lucide="utensils"></i> Diet Plans</a>
           <a href="recommendations.html"><i data-lucide="star"></i> Recommendations</a>
-          <a href="water-tracker.html"><i data-lucide="droplets"></i> Water Tracker</a>
+          <a href="water-tracker.html" class="spa-link" data-target="tab-water"><i data-lucide="droplets"></i> Water Tracker</a>
         </nav>
       </aside>
     `;
