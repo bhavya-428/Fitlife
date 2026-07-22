@@ -164,29 +164,23 @@
               const completed = JSON.parse(localStorage.getItem(key) || '{}');
               const workoutKey = `${today}_${workoutName}`;
 
-              if (completed[workoutKey]) {
-                // Unmark
-                delete completed[workoutKey];
-                btn.textContent = 'Mark Complete';
-                btn.className = 'btn btn-outline workout-complete-btn';
-                btn.closest('.workout-card').style.opacity = '1';
-              } else {
-                // Mark as done
-                completed[workoutKey] = { mins };
-                btn.textContent = 'Completed ✓';
-                btn.className = 'btn btn-secondary workout-complete-btn';
-                btn.closest('.workout-card').style.opacity = '0.7';
-              }
+              // Mark as done and disable edit
+              completed[workoutKey] = { mins };
+              btn.textContent = 'Completed ✓';
+              btn.className = 'btn btn-secondary workout-complete-btn';
+              btn.disabled = true;
+              btn.style.cursor = 'not-allowed';
+              const card = btn.closest('.workout-card') || btn.closest('.dash-workout-card');
+              if (card) card.style.opacity = '0.7';
 
               localStorage.setItem(key, JSON.stringify(completed));
 
-              // Instantly update dashboard stats
               if (typeof window.updateDashboardStats === 'function') {
                 window.updateDashboardStats();
               }
             }
 
-            // Restore completion state when tab is shown
+            // Restore completion state when page/tab is shown
             function restoreWorkoutState() {
               const today = new Date().getDay();
               const key = 'fitlife_completed_workouts';
@@ -197,22 +191,18 @@
                 if (completed[workoutKey]) {
                   btn.textContent = 'Completed ✓';
                   btn.className = 'btn btn-secondary workout-complete-btn';
-                  btn.closest('.workout-card').style.opacity = '0.7';
-                } else {
-                  btn.textContent = 'Mark Complete';
-                  btn.className = 'btn btn-outline workout-complete-btn';
-                  btn.closest('.workout-card').style.opacity = '1';
+                  btn.disabled = true;
+                  btn.style.cursor = 'not-allowed';
+                  const card = btn.closest('.workout-card') || btn.closest('.dash-workout-card');
+                  if (card) card.style.opacity = '0.7';
                 }
               });
             }
 
-            // Run once on page load and also expose for SPA tab switching
             restoreWorkoutState();
             window.restoreWorkoutState = restoreWorkoutState;
           </script>
         </div>
-
-        
       </div>
     </div>
   </main>

@@ -54,6 +54,7 @@ function initWaterTracker() {
     const prevCount = count;
     count = Math.max(0, Math.min(goal, newCount));
     localStorage.setItem('fitlife_water', count.toString());
+    localStorage.setItem('fitlife_water_count', count.toString());
 
     updateUI(prevCount);
   }
@@ -100,6 +101,10 @@ function initWaterTracker() {
     if (dashWaterPct) dashWaterPct.textContent = `${pct}%`;
     if (planWaterLiters) planWaterLiters.textContent = liters;
     if (planWaterGlasses) planWaterGlasses.textContent = cnt;
+
+    if (typeof window.updateDashboardStats === 'function') {
+      window.updateDashboardStats();
+    }
   }
 
   if (addBtn) {

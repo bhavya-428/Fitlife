@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
              <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; align-items: center;">
                 <div style="color: #ea580c; background: #fff5eb; padding: 0.25rem 0.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="flame" style="width:12px; height:12px;"></i> ${mealData.cals} kcal</div>
                 <div style="color: #16a34a; background: #f0fdf4; padding: 0.25rem 0.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="dumbbell" style="width:12px; height:12px;"></i> ${mealData.pro}g</div>
-                <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="window.toggleMealComplete('${currentDietType}', ${currentDay}, '${mealType}', this)" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); margin-left: 0.5rem;" title="Mark Eaten" />
+                <input type="checkbox" ${isCompleted ? 'checked disabled' : ''} onchange="window.toggleMealComplete('${currentDietType}', ${currentDay}, '${mealType}', this)" style="width: 18px; height: 18px; ${isCompleted ? 'cursor: not-allowed;' : 'cursor: pointer;'} accent-color: var(--primary); margin-left: 0.5rem;" title="${isCompleted ? 'Completed ✓' : 'Mark Eaten'}" />
              </div>
           </div>
           

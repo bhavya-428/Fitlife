@@ -565,11 +565,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const getWorkoutMinutesData = () => {
       const today = new Date().getDay();
       const completed = JSON.parse(localStorage.getItem('fitlife_completed_workouts') || '{}');
-      const profile = JSON.parse(localStorage.getItem('fitlife_profile') || '{}');
       
       let completedMins = 0;
-      let target = parseInt(profile.dailyGoals?.workout || '230', 10);
-      if (isNaN(target) || target <= 0) target = 230;
+      let target = 230; // 230 minutes daily goal
 
       const workoutDurations = {
         'Brisk Walking': 30,
@@ -623,10 +621,12 @@ document.addEventListener('DOMContentLoaded', () => {
       // --- 2. Workout ---
       const workoutData = getWorkoutMinutesData();
       const workoutMinEl = document.getElementById('dash-workout-min');
+      const workoutTargetEl = document.getElementById('dash-workout-target');
       const workoutBarEl = document.getElementById('dash-workout-bar');
       const workoutPctEl = document.getElementById('dash-workout-pct');
 
       if (workoutMinEl) workoutMinEl.textContent = workoutData.completed;
+      if (workoutTargetEl) workoutTargetEl.textContent = workoutData.target;
       const workoutPercentage = workoutData.target > 0 ? Math.min(100, Math.round((workoutData.completed / workoutData.target) * 100)) : 0;
       if (workoutPctEl) workoutPctEl.textContent = `${workoutPercentage}%`;
       if (workoutBarEl) workoutBarEl.style.width = `${workoutPercentage}%`;
