@@ -1,12 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Load initial global state
   const user = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
-  const cleanName = (user.name || '').trim().toLowerCase();
-  if (!user.name || cleanName === 'demo user' || cleanName === 'user') {
-    user.name = 'nani';
-    localStorage.setItem('fitlife_user', JSON.stringify(user));
-    window.location.reload();
-  }
   const profile = JSON.parse(localStorage.getItem('fitlife_profile') || '{}');
 
   // Set date
@@ -16,21 +10,42 @@ document.addEventListener('DOMContentLoaded', () => {
     dateElement.textContent = `Today is ${new Date().toLocaleDateString('en-US', options)}`;
   }
 
-  // Hydrate header
-  const displayName = user.nickname || user.name || 'User';
-  const fn = document.getElementById('greeting-name');
-  if (fn) fn.textContent = user.nickname ? user.nickname : displayName.split(' ')[0];
-  const wn = document.getElementById('workout-greeting-name');
-  if (wn) wn.textContent = user.nickname ? user.nickname : displayName.split(' ')[0];
-  const un = document.getElementById('user-name-display');
-  if (un) un.textContent = displayName;
-  const ua = document.getElementById('user-avatar');
-  if (ua) ua.textContent = displayName.charAt(0).toUpperCase();
+  // User display hydration function
+  window.updateUserDisplayInfo = function() {
+    const u = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
+    const p = JSON.parse(localStorage.getItem('fitlife_profile') || '{}');
 
-  if (profile.goal) {
-    const ug = document.getElementById('user-goal-display');
-    if (ug) ug.textContent = profile.goal + " Goal";
-  }
+    const nickname = (u.nickname || '').trim();
+    const fullName = (u.name || '').trim();
+    const email = (u.email || '').trim();
+
+    // Nickname takes precedence everywhere if available, otherwise full name, otherwise 'User'
+    const displayName = nickname || fullName || 'User';
+
+    const fn = document.getElementById('greeting-name');
+    if (fn) fn.textContent = displayName;
+    const wn = document.getElementById('workout-greeting-name');
+    if (wn) wn.textContent = displayName;
+    const un = document.getElementById('user-name-display');
+    if (un) un.textContent = displayName;
+    const ua = document.getElementById('user-avatar');
+    if (ua) ua.textContent = displayName.charAt(0).toUpperCase();
+
+    if (p.goal) {
+      const ug = document.getElementById('user-goal-display');
+      if (ug) ug.textContent = p.goal + " Goal";
+    }
+
+    // Pre-fill profile settings inputs if present and not currently focused
+    const pName = document.getElementById('profile-name');
+    if (pName && document.activeElement !== pName) pName.value = fullName;
+    const pNick = document.getElementById('profile-nickname');
+    if (pNick && document.activeElement !== pNick) pNick.value = nickname;
+    const pEmail = document.getElementById('profile-email');
+    if (pEmail && document.activeElement !== pEmail) pEmail.value = email;
+  };
+
+  updateUserDisplayInfo();
 
   // --- SPA ROUTING LOGIC ---
   const spaLinks = document.querySelectorAll('.spa-link');
@@ -522,15 +537,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- DASHBOARD DYNAMIC DATA ---
-    const getDietCaloriesData = () => { return { consumed: 0, target: 0 }; };
+    const getDietCaloriesData = () => {
+      const today = new Date().getDay();
+      const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
+      const mealsList = today === 0 ? ['Breakfast', 'Lunch', 'Dinner'] : ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+      
+      const mealCalories = { Breakfast: 450, Lunch: 650, Snacks: 350, Dinner: 650 };
+      let consumed = 0;
+      let target = 0;
+      
+      const completedMealsMap = JSON.parse(localStorage.getItem('fitlife_completed_meals') || '{}');
+
+      mealsList.forEach(m => {
+        const cals = mealCalories[m] || 500;
+        target += cals;
+
+        const isDone1 = localStorage.getItem(`fitlife_diet_${dietType}_${today}_${m}`) === 'true';
+        const isDone2 = !!completedMealsMap[`${dietType}_${today}_${m}`];
+        if (isDone1 || isDone2) {
+          consumed += cals;
+        }
+      });
+
+      return { consumed, target: target || 2100 };
+    };
 
     const getWorkoutMinutesData = () => {
       const today = new Date().getDay();
       const completed = JSON.parse(localStorage.getItem('fitlife_completed_workouts') || '{}');
+      const profile = JSON.parse(localStorage.getItem('fitlife_profile') || '{}');
       
       let completedMins = 0;
-      const target = 300;
-      
+      let target = parseInt(profile.dailyGoals?.workout || '230', 10);
+      if (isNaN(target) || target <= 0) target = 230;
+
       const workoutDurations = {
         'Brisk Walking': 30,
         'Morning Yoga': 15,
@@ -543,9 +583,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (key.startsWith(`${today}_`) && completed[key]) {
           const title = key.substring(key.indexOf('_') + 1);
           const val = completed[key];
-          // Support both: {mins: N} from dashboard toggleWorkout, and true/boolean from old format
           if (typeof val === 'object' && val.mins) {
             completedMins += val.mins;
+          } else if (typeof val === 'number') {
+            completedMins += val;
           } else {
             completedMins += workoutDurations[title] || 15;
           }
@@ -555,28 +596,42 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateDashboardStats = () => {
-      // --- Calories ---
+      const today = new Date().getDay();
+      const dateStr = new Date().toISOString().split('T')[0];
+      const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
+
+      // --- 1. Calories ---
       const dietData = getDietCaloriesData();
       const caloriesVal = document.getElementById('dash-calories-consumed');
+      const dashCaloriesTarget = document.getElementById('dash-calories-target');
       const caloriesBar = document.getElementById('dash-calories-bar');
       const caloriesPct = document.getElementById('dash-calories-pct');
       
       if (caloriesVal) caloriesVal.textContent = dietData.consumed;
-      const dashCaloriesTarget = document.getElementById('dash-calories-target');
       if (dashCaloriesTarget) dashCaloriesTarget.textContent = dietData.target;
-      const calPercentage = dietData.target > 0 ? Math.round((dietData.consumed / dietData.target) * 100) : 0;
+      const calPercentage = dietData.target > 0 ? Math.min(100, Math.round((dietData.consumed / dietData.target) * 100)) : 0;
       if (caloriesPct) caloriesPct.textContent = `${calPercentage}%`;
-      if (caloriesBar) caloriesBar.style.width = `${Math.min(100, calPercentage)}%`;
+      if (caloriesBar) caloriesBar.style.width = `${calPercentage}%`;
       
       const progressDietVal = document.getElementById('progress-diet-val');
       const progressDietBar = document.getElementById('progress-diet-bar');
       const progressDietPct = document.getElementById('progress-diet-pct');
       if (progressDietVal) progressDietVal.textContent = dietData.consumed;
-      if (progressDietBar) progressDietBar.style.width = `${Math.min(100, calPercentage)}%`;
+      if (progressDietBar) progressDietBar.style.width = `${calPercentage}%`;
       if (progressDietPct) progressDietPct.textContent = `${calPercentage}%`;
 
-      // --- Diet Plan name & progress ---
-      const dietType = localStorage.getItem('fitlife_diet_type') || 'normal';
+      // --- 2. Workout ---
+      const workoutData = getWorkoutMinutesData();
+      const workoutMinEl = document.getElementById('dash-workout-min');
+      const workoutBarEl = document.getElementById('dash-workout-bar');
+      const workoutPctEl = document.getElementById('dash-workout-pct');
+
+      if (workoutMinEl) workoutMinEl.textContent = workoutData.completed;
+      const workoutPercentage = workoutData.target > 0 ? Math.min(100, Math.round((workoutData.completed / workoutData.target) * 100)) : 0;
+      if (workoutPctEl) workoutPctEl.textContent = `${workoutPercentage}%`;
+      if (workoutBarEl) workoutBarEl.style.width = `${workoutPercentage}%`;
+
+      // --- 3. Diet Plan Name & Progress ---
       const dietTitle = document.getElementById('dash-diet-title');
       const planDietName = document.getElementById('plan-diet-name');
       const activePlanText = dietType === 'normal' ? 'Normal Diet' : 'Home Ingredients';
@@ -585,18 +640,46 @@ document.addEventListener('DOMContentLoaded', () => {
       
       const dietBar = document.getElementById('dash-diet-bar');
       const dietPctDisplay = document.getElementById('dash-diet-pct');
-      const today = new Date().getDay();
-      const completedKey = `fitlife_completed_meals`;
-      const completedMeals = JSON.parse(localStorage.getItem(completedKey) || '{}');
-      let totalMeals = 4;
+      const completedMealsMap = JSON.parse(localStorage.getItem('fitlife_completed_meals') || '{}');
+      const mealsList = today === 0 ? ['Breakfast', 'Lunch', 'Dinner'] : ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+      let totalMeals = mealsList.length;
       let completedMealsCount = 0;
-      const mealsList = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+
       mealsList.forEach(m => {
-        if (completedMeals[`${dietType}_${today}_${m}`]) completedMealsCount++;
+        const isDone1 = localStorage.getItem(`fitlife_diet_${dietType}_${today}_${m}`) === 'true';
+        const isDone2 = !!completedMealsMap[`${dietType}_${today}_${m}`];
+        if (isDone1 || isDone2) completedMealsCount++;
       });
-      const dietProgressPct = Math.round((completedMealsCount / totalMeals) * 100);
+
+      const dietProgressPct = Math.min(100, Math.round((completedMealsCount / totalMeals) * 100));
       if (dietBar) dietBar.style.width = `${dietProgressPct}%`;
       if (dietPctDisplay) dietPctDisplay.textContent = `${dietProgressPct}%`;
+
+      // --- 4. Water ---
+      const currentWater = parseInt(localStorage.getItem('fitlife_water_count') || '0', 10);
+      const profile = JSON.parse(localStorage.getItem('fitlife_profile') || '{}');
+      const targetGlasses = parseInt(profile.dailyGoals?.water || '8', 10);
+      const waterLiters = (currentWater * 0.25).toFixed(1);
+      const waterPct = targetGlasses > 0 ? Math.min(100, Math.round((currentWater / targetGlasses) * 100)) : 0;
+
+      const waterValEl = document.getElementById('dash-water-val');
+      const waterBarEl = document.getElementById('dash-water-bar');
+      const waterPctEl = document.getElementById('dash-water-pct');
+
+      if (waterValEl) waterValEl.textContent = waterLiters;
+      if (waterPctEl) waterPctEl.textContent = `${waterPct}%`;
+      if (waterBarEl) waterBarEl.style.width = `${waterPct}%`;
+
+      // --- 5. Daily Challenge ---
+      const challengeDone = localStorage.getItem(`fitlife_challenge_completed_${dateStr}`) === 'true' || localStorage.getItem('fitlife_challenge') === new Date().toDateString();
+      const chalPct = challengeDone ? 100 : 0;
+
+      const chalPctEl = document.getElementById('dash-challenge-pct');
+      const chalBarEl = document.getElementById('dash-challenge-bar');
+
+      if (chalPctEl) chalPctEl.textContent = `${chalPct}%`;
+      if (chalBarEl) chalBarEl.style.width = `${chalPct}%`;
+
       // --- Streak Day Bubbles ---
       const streakWeekDays = document.getElementById('dash-streak-bubbles');
       if (streakWeekDays) {
@@ -1128,6 +1211,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderChallengeUI();
+
+  // Save Profile Settings Handler
+  const btnSaveProfile = document.getElementById('btn-save-profile');
+  if (btnSaveProfile) {
+    btnSaveProfile.addEventListener('click', (e) => {
+      e.preventDefault();
+      const pName = document.getElementById('profile-name');
+      const pNick = document.getElementById('profile-nickname');
+      const pEmail = document.getElementById('profile-email');
+
+      const u = JSON.parse(localStorage.getItem('fitlife_user') || '{}');
+      if (pName) u.name = pName.value.trim();
+      if (pNick) u.nickname = pNick.value.trim();
+      if (pEmail) u.email = pEmail.value.trim();
+
+      localStorage.setItem('fitlife_user', JSON.stringify(u));
+
+      if (typeof window.updateUserDisplayInfo === 'function') {
+        window.updateUserDisplayInfo();
+      }
+
+      if (typeof showToast === 'function') {
+        showToast('Profile updated successfully! ✨', 'success');
+      }
+    });
+  }
 
   // Initial load
   updateStreakUI();

@@ -270,7 +270,22 @@ document.addEventListener('DOMContentLoaded', () => {
   window.toggleMealComplete = function(type, day, mealType, checkbox) {
     const key = `fitlife_diet_${type}_${day}_${mealType}`;
     localStorage.setItem(key, checkbox.checked ? 'true' : 'false');
+
+    // Also sync fitlife_completed_meals map
+    const completedMap = JSON.parse(localStorage.getItem('fitlife_completed_meals') || '{}');
+    const dictKey = `${type}_${day}_${mealType}`;
+    if (checkbox.checked) {
+      completedMap[dictKey] = true;
+    } else {
+      delete completedMap[dictKey];
+    }
+    localStorage.setItem('fitlife_completed_meals', JSON.stringify(completedMap));
+
     renderDietPlan();
+
+    if (typeof window.updateDashboardStats === 'function') {
+      window.updateDashboardStats();
+    }
 
     if (checkbox.checked && typeof showToast === 'function') {
       showToast(`Logged ${mealType} as completed! 🥗`, 'success');
